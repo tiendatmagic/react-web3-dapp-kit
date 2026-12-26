@@ -27,7 +27,7 @@ src/
 ├── features/
 │   ├── home/        # UI Components catalog with search, category filter & ComponentPreview cards
 │   ├── web3-demo/   # Wallet dashboard, send native tx, sign message
-│   └── components/  # ComponentDetailPage, ComponentDocShell & 45 interactive demos with Show Code
+│   └── components/  # ComponentDetailPage, ComponentDocShell & pages/ (45 standalone demo pages with Show Code)
 └── shared/
     ├── components/  # 52 reusable UI & Web3 components (barrel index.ts)
     └── layout/      # Collapsible Sidebar (with mobile drawer) & sticky glass Header

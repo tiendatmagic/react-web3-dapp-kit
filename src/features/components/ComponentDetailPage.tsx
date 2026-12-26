@@ -2,7 +2,7 @@ import { ArrowLeft, Search } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
 import { Button, Card, EmptyState } from '@/shared/components';
 import { ComponentDocShell } from './ComponentDocShell';
-import { DEMO_REGISTRY } from './demos';
+import { DEMO_REGISTRY } from './pages';
 
 interface ComponentDetailPageProps {
   slug: string;
