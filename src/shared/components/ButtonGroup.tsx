@@ -9,9 +9,9 @@ export interface ButtonGroupOption<T extends string | number = string> {
 }
 
 export interface ButtonGroupProps<T extends string | number = string> {
-  options: readonly ButtonGroupOption<T>[];
-  value: T | T[] | null;
-  onChange: (value: T | T[]) => void;
+  options?: readonly ButtonGroupOption<T>[];
+  value?: T | T[] | null;
+  onChange?: (value: T | T[]) => void;
   multiple?: boolean;
   orientation?: 'horizontal' | 'vertical';
   attached?: boolean;
@@ -20,6 +20,7 @@ export interface ButtonGroupProps<T extends string | number = string> {
   fullWidth?: boolean;
   disabled?: boolean;
   className?: string;
+  children?: ReactNode;
 }
 
 const SIZE_CLASSES = {
@@ -30,7 +31,7 @@ const SIZE_CLASSES = {
 
 export function ButtonGroup<T extends string | number = string>({
   options,
-  value,
+  value = null,
   onChange,
   multiple = false,
   orientation = 'horizontal',
@@ -40,14 +41,31 @@ export function ButtonGroup<T extends string | number = string>({
   fullWidth = false,
   disabled = false,
   className = '',
+  children,
 }: ButtonGroupProps<T>) {
+  if (!options || options.length === 0) {
+    const childContainerCls = attached
+      ? orientation === 'vertical'
+        ? `inline-flex flex-col items-stretch btn-group-attached-vertical ${fullWidth ? 'w-full' : ''}`
+        : `inline-flex flex-row items-center btn-group-attached ${fullWidth ? 'w-full' : ''}`
+      : `inline-flex flex-wrap gap-2 ${
+          orientation === 'vertical' ? 'flex-col items-stretch' : 'flex-row items-center'
+        } ${fullWidth ? 'w-full' : ''}`;
+
+    return (
+      <div role="group" className={`${childContainerCls} ${className}`.trim()}>
+        {children}
+      </div>
+    );
+  }
+
   function isSelected(optVal: T): boolean {
     if (Array.isArray(value)) return value.includes(optVal);
     return value === optVal;
   }
 
   function handleClick(opt: ButtonGroupOption<T>) {
-    if (disabled || opt.disabled) return;
+    if (disabled || opt.disabled || !onChange) return;
     if (multiple) {
       const current = Array.isArray(value) ? value : [];
       const next = current.includes(opt.value)

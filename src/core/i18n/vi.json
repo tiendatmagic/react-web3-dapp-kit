@@ -95,7 +95,7 @@
     "connect": "Kết nối ví",
     "modal_title": "Kết nối React Web3 Wallet",
     "select_network": "Chọn mạng lưới",
-    "popular_networks": "-- Chọn nhanh mạng phổ biến nhất --",
+    "popular_networks": "Chọn mạng phổ biến",
     "active": "Đang dùng",
     "no_network": "Chưa chọn mạng",
     "not_connected_title": "Chưa kết nối ví",

@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ChevronDown } from 'lucide-react';
 import { Accordion, AccordionItem, Card, Switch } from '@/shared/components';
 import type { ComponentDemoEntry } from '@/features/components/types';
 
@@ -8,28 +7,53 @@ function AccordionDemo() {
 
   return (
     <Card className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3 dark:border-slate-800/60">
-        <span className="flex items-center gap-2 text-xs font-black text-slate-400 dark:text-slate-500">
-          <ChevronDown className="h-3.5 w-3.5 text-primary" strokeWidth={2.2} />
-          Accordion FAQ
-        </span>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Câu hỏi thường gặp (FAQ Accordion)
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            Hỗ trợ mở đơn hoặc mở nhiều mục (multiple), subtitle, defaultExpanded / defaultOpen và disabled.
+          </p>
+        </div>
         <Switch
+          type="inline"
           checked={multiple}
           onChange={setMultiple}
-          type="inline"
-          label="Cho phép mở nhiều mục"
+          label="Mở nhiều mục (multiple)"
         />
       </div>
 
-      <Accordion key={multiple ? 'multi' : 'single'} multiple={multiple} defaultExpanded={['connect']}>
-        <AccordionItem id="connect" title="Làm sao để kết nối ví Web3?" subtitle="MetaMask, OKX, Trust, Coinbase, Google">
-          Nhấn nút Kết nối ví trên thanh tiêu đề và chọn nhà cung cấp ví hoặc đăng nhập nhanh bằng Google In-App Wallet.
+      <Accordion multiple={multiple} defaultExpanded={['faq-1']}>
+        <AccordionItem
+          id="faq-1"
+          title="Ứng dụng hỗ trợ những mạng EVM nào?"
+          subtitle="7 mạng Mainnet & Testnet"
+        >
+          Bao gồm Ethereum, BNB Smart Chain, Arbitrum One, Avalanche C-Chain cùng các mạng testnet tương ứng.
         </AccordionItem>
-        <AccordionItem id="networks" title="Những mạng EVM nào được hỗ trợ?" subtitle="4 Mainnet · 3 Testnet">
-          Ethereum (1), Arbitrum One (42161), Avalanche C-Chain (43114), BNB Smart Chain (56) cùng các mạng testnet tương ứng.
+        <AccordionItem
+          id="faq-2"
+          title="Cơ chế RPC Fallback hoạt động ra sao?"
+          subtitle="Tự động chuyển node khi lỗi"
+          defaultOpen={false}
+        >
+          Khi RPC chính phản hồi chậm hoặc lỗi giới hạn tần suất, hệ thống tự động định tuyến sang node dự phòng trong pool.
         </AccordionItem>
-        <AccordionItem id="rpc" title="Cơ chế tự động chuyển RPC dự phòng?" subtitle="Auto-failover">
-          Khi một RPC endpoint gặp lỗi mạng, timeout hoặc HTTP 429/5xx, rpc-fallback tự động chuyển sang node khỏe mạnh tiếp theo.
+        <AccordionItem
+          id="faq-3"
+          title="Làm sao để đổi giao diện Sáng / Tối?"
+          subtitle="Không độ trễ màu"
+        >
+          Sử dụng nút ThemeSwitcher ở góc dưới Sidebar để chuyển đổi tức thì giữa Light Mode và Dark Mode.
+        </AccordionItem>
+        <AccordionItem
+          id="faq-4"
+          title="Tính năng nâng cao (Đang bảo trì)"
+          subtitle="disabled={true}"
+          disabled
+        >
+          Nội dung tạm khóa.
         </AccordionItem>
       </Accordion>
     </Card>
@@ -43,12 +67,12 @@ export const accordionDemoEntry: ComponentDemoEntry = {
 
 export function AccordionDemo() {
   return (
-    <Accordion multiple={false} defaultExpanded={['networks']}>
-      <AccordionItem id="networks" title="Which networks are supported?">
-        Ethereum, Arbitrum, Avalanche, BSC, and testnets.
+    <Accordion multiple defaultExpanded={['faq-1']}>
+      <AccordionItem id="faq-1" title="Hỗ trợ mạng nào?" subtitle="7 mạng EVM">
+        Ethereum, BNB Smart Chain, Arbitrum, Avalanche và testnet.
       </AccordionItem>
-      <AccordionItem id="rpc" title="How does RPC fallback work?">
-        Failed calls retry across secondary endpoints.
+      <AccordionItem id="faq-2" title="Mục bị khóa" disabled>
+        Nội dung không thể mở.
       </AccordionItem>
     </Accordion>
   );

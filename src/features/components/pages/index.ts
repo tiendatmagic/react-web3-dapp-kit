@@ -27,7 +27,7 @@ import { pageHeadersDemoEntry } from './page-headers-page/PageHeadersPage';
 import { paginationDemoEntry } from './pagination-page/PaginationPage';
 import { popoverDemoEntry } from './popover-page/PopoverPage';
 import { progressBarDemoEntry } from './progress-bar-page/ProgressBarPage';
-import { qRCodeDemoEntry } from './qr-code-page/QRCodePage';
+import { qrCodeDemoEntry } from './qr-code-page/QRCodePage';
 import { radioDemoEntry } from './radio-page/RadioPage';
 import { rippleDemoEntry } from './ripple-page/RipplePage';
 import { scrollRevealDemoEntry } from './scroll-reveal-page/ScrollRevealPage';
@@ -75,7 +75,7 @@ export const DEMO_REGISTRY: Record<string, ComponentDemoEntry> = {
   'pagination': paginationDemoEntry,
   'popover': popoverDemoEntry,
   'progress-bar': progressBarDemoEntry,
-  'qr-code': qRCodeDemoEntry,
+  'qr-code': qrCodeDemoEntry,
   'radio': radioDemoEntry,
   'ripple': rippleDemoEntry,
   'scroll-reveal': scrollRevealDemoEntry,

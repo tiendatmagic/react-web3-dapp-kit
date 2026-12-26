@@ -43,6 +43,12 @@ export {
   type ButtonGroupOption,
   type ButtonGroupProps,
 } from './ButtonGroup';
+export {
+  SplitButton,
+  type SplitButtonProps,
+  type SplitButtonSize,
+  type SplitButtonVariant,
+} from './SplitButton';
 export { Card, type CardProps } from './Card';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { CodeBlock, type CodeBlockProps, type CodeFile } from './CodeBlock';

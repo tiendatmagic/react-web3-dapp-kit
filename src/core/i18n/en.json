@@ -95,7 +95,7 @@
     "connect": "Connect Wallet",
     "modal_title": "Connect to React Web3 Wallet",
     "select_network": "Select Network",
-    "popular_networks": "-- Select popular network --",
+    "popular_networks": "Popular networks",
     "active": "Active",
     "no_network": "No network",
     "not_connected_title": "Wallet not connected",

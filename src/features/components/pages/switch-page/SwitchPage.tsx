@@ -3,29 +3,47 @@ import { Card, Switch } from '@/shared/components';
 import type { ComponentDemoEntry } from '@/features/components/types';
 
 function SwitchDemo() {
-  const [autoSwitch, setAutoSwitch] = useState(true);
-  const [txAlerts, setTxAlerts] = useState(true);
-  const [compact, setCompact] = useState(false);
+  const [notifications, setNotifications] = useState(true);
+  const [testnet, setTestnet] = useState(false);
+  const [inlineVal, setInlineVal] = useState(true);
+  const [bareVal, setBareVal] = useState(false);
 
   return (
-    <Card className="max-w-lg space-y-4">
-      <Switch
-        checked={autoSwitch}
-        onChange={setAutoSwitch}
-        type="full"
-        label="Tự động chuyển mạng"
-        description="Gợi ý chuyển sang đúng chain trước khi gửi giao dịch."
-      />
-      <Switch
-        checked={txAlerts}
-        onChange={setTxAlerts}
-        type="full"
-        label="Thông báo giao dịch"
-        description="Hiển thị toast ngay khi nhận txHash và xác nhận on-chain."
-      />
-      <div className="flex flex-wrap items-center gap-6 border-t border-slate-100 pt-3 dark:border-slate-800/60">
-        <Switch checked={compact} onChange={setCompact} type="inline" label="Inline Switch" />
-        <Switch checked={false} disabled onChange={() => {}} type="inline" label="Disabled" />
+    <Card className="space-y-5">
+      <div>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+          Switch Modes (Full, Inline, Compact &amp; Disabled)
+        </h2>
+        <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          Hai bố cục full (dạng hàng cài đặt kèm mô tả) và inline gọn nhẹ, kể cả không có label.
+        </p>
+      </div>
+
+      <div className="space-y-3">
+        <Switch
+          type="full"
+          checked={notifications}
+          onChange={setNotifications}
+          label="Thông báo giao dịch"
+          description="Hiển thị toast ngay khi giao dịch được xác nhận trên chuỗi."
+        />
+        <Switch
+          type="full"
+          checked={testnet}
+          onChange={setTestnet}
+          label="Bật mạng thử nghiệm"
+          description="Hiển thị BSC Testnet, Arbitrum Sepolia và Avalanche Fuji."
+        />
+      </div>
+
+      <div className="flex flex-wrap items-center gap-6 pt-1">
+        <Switch type="inline" checked={inlineVal} onChange={setInlineVal} label="Inline Toggle" />
+        <div className="flex items-center gap-2">
+          <Switch type="inline" checked={bareVal} onChange={setBareVal} />
+          <span className="text-xs font-semibold text-slate-500">Không label ({bareVal ? 'ON' : 'OFF'})</span>
+        </div>
+        <Switch type="inline" checked={false} disabled onChange={() => {}} label="Disabled (Off)" />
+        <Switch type="inline" checked disabled onChange={() => {}} label="Disabled (On)" />
       </div>
     </Card>
   );
@@ -42,11 +60,11 @@ export function SwitchDemo() {
 
   return (
     <Switch
+      type="full"
       checked={enabled}
       onChange={setEnabled}
-      type="full"
-      label="Auto Switch Network"
-      description="Prompt before sending a transaction on the wrong chain."
+      label="Thông báo giao dịch"
+      description="Hiển thị toast khi hoàn tất."
     />
   );
 }`,

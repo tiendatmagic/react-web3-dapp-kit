@@ -4,48 +4,71 @@ import type { ComponentDemoEntry } from '@/features/components/types';
 
 function DateTimeRangeDemo() {
   const [showPresets, setShowPresets] = useState(true);
-  const [defaultRange, setDefaultRange] = useState<DateRangeValue>({ startDate: null, endDate: null });
-  const [timeRange, setTimeRange] = useState<DateRangeValue>({ startDate: null, endDate: null });
-  const [limitRange, setLimitRange] = useState<DateRangeValue>({ startDate: null, endDate: null });
+  const [range, setRange] = useState<DateRangeValue>({
+    startDate: new Date(2026, 6, 1),
+    endDate: new Date(2026, 6, 14),
+  });
+  const [timeRange, setTimeRange] = useState<DateRangeValue>({
+    startDate: new Date(2026, 6, 5, 9, 0),
+    endDate: new Date(2026, 6, 12, 18, 30),
+  });
+  const [noClearRange, setNoClearRange] = useState<DateRangeValue>({
+    startDate: new Date(2026, 6, 10),
+    endDate: new Date(2026, 6, 20),
+  });
 
   return (
     <Card className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="form-label">Khoảng thời gian (Date Time Range)</span>
-        <Switch checked={showPresets} onChange={setShowPresets} type="inline" label="Hiện presets nhanh" />
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            DateTimeRange Presets, showTime &amp; States
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            Mặc định showPresets=false; hỗ trợ 4 mốc nhanh (Hôm nay, Hôm qua, 7 ngày, 30 ngày), clearable và disabled.
+          </p>
+        </div>
+        <Switch
+          type="inline"
+          checked={showPresets}
+          onChange={setShowPresets}
+          label="showPresets"
+        />
       </div>
-      <div className="space-y-4">
+
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <DateTimeRange
           label="Khoảng ngày mặc định"
-          value={defaultRange}
-          onChange={setDefaultRange}
+          placeholder="Chọn từ ngày — đến ngày..."
+          value={range}
+          onChange={setRange}
           showPresets={showPresets}
         />
         <DateTimeRange
-          label="Khoảng ngày kèm giờ chi tiết"
+          label="Kèm giờ/phút (showTime)"
           value={timeRange}
           onChange={setTimeRange}
           showTime
           showPresets={showPresets}
         />
         <DateTimeRange
-          label="Khoảng giới hạn (Min: 2026-07-10, Max: 2026-07-20)"
-          value={limitRange}
-          onChange={setLimitRange}
-          minDate={new Date(2026, 6, 10)}
-          maxDate={new Date(2026, 6, 20)}
-          showPresets={showPresets}
+          label="Không nút xóa (clearable={false})"
+          value={noClearRange}
+          onChange={setNoClearRange}
+          clearable={false}
+          showPresets={false}
+        />
+        <DateTimeRange
+          label="Disabled State"
+          value={range}
+          onChange={() => {}}
+          disabled
         />
       </div>
-      <div className="space-y-0.5 rounded-lg bg-slate-100 px-3 py-2.5 font-mono text-xs text-slate-500 dark:bg-slate-950/40 dark:text-slate-400">
-        <div>
-          default = {defaultRange.startDate ? defaultRange.startDate.toLocaleDateString('vi-VN') : '-'} →{' '}
-          {defaultRange.endDate ? defaultRange.endDate.toLocaleDateString('vi-VN') : '-'}
-        </div>
-        <div>
-          withTime = {timeRange.startDate ? timeRange.startDate.toLocaleString('vi-VN') : '-'} →{' '}
-          {timeRange.endDate ? timeRange.endDate.toLocaleString('vi-VN') : '-'}
-        </div>
+
+      <div className="rounded-lg bg-slate-100 px-3 py-2.5 font-mono text-xs text-slate-500 dark:bg-slate-950/40 dark:text-slate-400">
+        range = {range.startDate ? range.startDate.toLocaleDateString('vi-VN') : '-'} →{' '}
+        {range.endDate ? range.endDate.toLocaleDateString('vi-VN') : '-'}
       </div>
     </Card>
   );
@@ -58,8 +81,19 @@ export const dateTimeRangeDemoEntry: ComponentDemoEntry = {
 import { DateTimeRange, type DateRangeValue } from '@/shared/components';
 
 export function DateTimeRangeDemo() {
-  const [range, setRange] = useState<DateRangeValue>({ startDate: null, endDate: null });
+  const [range, setRange] = useState<DateRangeValue>({
+    startDate: new Date(2026, 6, 1),
+    endDate: new Date(2026, 6, 14),
+  });
 
-  return <DateTimeRange label="Report Window" value={range} onChange={setRange} showPresets />;
+  return (
+    <DateTimeRange
+      label="Filter Period"
+      value={range}
+      onChange={setRange}
+      showPresets
+      showTime
+    />
+  );
 }`,
 };

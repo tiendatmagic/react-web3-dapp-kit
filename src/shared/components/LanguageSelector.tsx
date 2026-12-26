@@ -41,8 +41,17 @@ export function LanguageSelector() {
         setOpen(false);
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setOpen(false);
+      }
+    }
     document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
   }, []);
 
   const current = SUPPORTED_LANGUAGES.find((item) => item.code === lang) ?? SUPPORTED_LANGUAGES[0];
@@ -72,33 +81,37 @@ export function LanguageSelector() {
           <p className="form-label whitespace-nowrap px-2.5 py-1.5">
             {t('language.select')}
           </p>
-          {SUPPORTED_LANGUAGES.map((item) => {
-            const active = item.code === lang;
-            return (
-              <button
-                key={item.code}
-                type="button"
-                onClick={() => {
-                  setLang(item.code);
-                  setOpen(false);
-                }}
-                className={`flex w-full items-center justify-between rounded-xl px-2.5 py-2 text-left text-sm font-semibold select-none transition-[background-color,opacity] duration-150 ${
-                  active
-                    ? 'bg-primary/[0.08] text-primary dark:bg-primary/[0.15]'
-                    : 'text-slate-700 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-slate-800/60'
-                }`}
-              >
-                <span className="flex min-w-0 items-center gap-2.5">
-                  <LanguageFlag
-                    code={item.code}
-                    className="h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] border border-slate-200/50 shadow-xs dark:border-slate-700/50"
-                  />
-                  <span className="truncate">{item.nativeName}</span>
-                </span>
-                {active && <Check className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.5} />}
-              </button>
-            );
-          })}
+          <div role="listbox" className="space-y-0.5">
+            {SUPPORTED_LANGUAGES.map((item) => {
+              const active = item.code === lang;
+              return (
+                <button
+                  key={item.code}
+                  type="button"
+                  role="option"
+                  aria-selected={active}
+                  onClick={() => {
+                    setLang(item.code);
+                    setOpen(false);
+                  }}
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold select-none transition-[background-color,opacity] duration-150 ${
+                    active
+                      ? 'bg-primary/[0.08] font-bold text-primary hover:bg-primary/[0.12] dark:bg-primary/[0.15] dark:hover:bg-primary/[0.2]'
+                      : 'text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800/70 dark:hover:text-white'
+                  }`}
+                >
+                  <span className="flex min-w-0 items-center gap-2.5">
+                    <LanguageFlag
+                      code={item.code}
+                      className="h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] border border-slate-200/50 shadow-xs dark:border-slate-700/50"
+                    />
+                    <span className="truncate">{item.nativeName}</span>
+                  </span>
+                  {active && <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={2.5} />}
+                </button>
+              );
+            })}
+          </div>
         </div>
       )}
     </div>

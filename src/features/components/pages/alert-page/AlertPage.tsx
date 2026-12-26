@@ -1,55 +1,106 @@
 import { useState } from 'react';
-import { Bell, RotateCcw } from 'lucide-react';
+import { RefreshCw, ShieldAlert } from 'lucide-react';
 import { Alert, Button, Card } from '@/shared/components';
 import type { ComponentDemoEntry } from '@/features/components/types';
 
 function AlertDemo() {
   const [resetKey, setResetKey] = useState(0);
   const [closedCount, setClosedCount] = useState(0);
-  const handleDismiss = () => setClosedCount((prev) => prev + 1);
 
   return (
-    <Card className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="space-y-6">
+      <Card className="space-y-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              Dismissible Alerts (4 Types &amp; 3 Variants)
+            </h2>
+            <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+              Nhấn nút X để kiểm thử hiệu ứng thu gọn mượt mà; nhấn Khôi phục để hiện lại toàn bộ.
+            </p>
+          </div>
+          {closedCount > 0 && (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                setResetKey((k) => k + 1);
+                setClosedCount(0);
+              }}
+            >
+              <RefreshCw className="h-3.5 w-3.5" strokeWidth={2} />
+              Khôi phục ({closedCount})
+            </Button>
+          )}
+        </div>
+
+        <div key={resetKey} className="space-y-3">
+          <Alert
+            type="info"
+            variant="soft"
+            title="Thông tin (soft)"
+            message="Phiên bản mới đã hỗ trợ 7 mạng EVM với cơ chế RPC Fallback tự động."
+            dismissible
+            onClose={() => setClosedCount((c) => c + 1)}
+          />
+          <Alert
+            type="success"
+            variant="bordered"
+            title="Thành công (bordered)"
+            message="Giao dịch Swap đã được xác nhận trên mạng BNB Smart Chain."
+            dismissible
+            onClose={() => setClosedCount((c) => c + 1)}
+          />
+          <Alert
+            type="warning"
+            variant="accent"
+            title="Cảnh báo (accent)"
+            message="Phí gas đang cao hơn mức trung bình 30%. Vui lòng kiểm tra trước khi ký."
+            dismissible
+            onClose={() => setClosedCount((c) => c + 1)}
+          />
+          <Alert
+            type="error"
+            variant="soft"
+            title="Lỗi (soft)"
+            message="Không thể ước lượng gas do số dư tài khoản không đủ."
+            dismissible
+            onClose={() => setClosedCount((c) => c + 1)}
+          />
+        </div>
+      </Card>
+
+      <Card className="space-y-4">
         <div>
-          <h4 className="flex items-center gap-2 text-xs font-black text-slate-400 dark:text-slate-500">
-            <Bell className="h-3.5 w-3.5 text-primary" strokeWidth={2.2} />
-            Inline Alerts (Soft · Accent · Bordered)
-          </h4>
-          <p className="mt-0.5 text-xs text-slate-400 dark:text-slate-500">
-            Nhấn nút đóng trên từng thông báo để kiểm tra hiệu ứng thu gọn.
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Size &quot;sm&quot;, Custom Icon &amp; Non-Dismissible
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            So sánh kích cỡ nhỏ gọn (size=&quot;sm&quot;), truyền custom icon và ẩn nút đóng (dismissible=&#123;false&#125;).
           </p>
         </div>
-        {closedCount > 0 && (
-          <Button
-            size="sm"
-            variant="outline"
-            onClick={() => {
-              setResetKey((k) => k + 1);
-              setClosedCount(0);
-            }}
-          >
-            <RotateCcw className="h-3.5 w-3.5" strokeWidth={2.2} />
-            Khôi phục ({closedCount})
-          </Button>
-        )}
-      </div>
 
-      <div key={resetKey} className="space-y-3">
-        <Alert type="info" variant="soft" title="Thông tin mạng lưới" dismissible onClose={handleDismiss}>
-          Bạn đang xem dữ liệu mẫu ở chế độ trình diễn giao diện.
-        </Alert>
-        <Alert type="success" variant="accent" title="Giao dịch hoàn tất" dismissible onClose={handleDismiss}>
-          Giao dịch đã được xác nhận on-chain với 3 block confirmations.
-        </Alert>
-        <Alert type="warning" variant="bordered" title="Lưu ý chuyển mạng" dismissible onClose={handleDismiss}>
-          Hãy kiểm tra đúng mạng BSC Mainnet trước khi tương tác contract sản xuất.
-        </Alert>
-        <Alert type="error" variant="accent" title="Giao dịch thất bại" dismissible onClose={handleDismiss}>
-          Số dư token gốc không đủ để thanh toán phí gas.
-        </Alert>
-      </div>
-    </Card>
+        <div className="space-y-3">
+          <Alert
+            type="info"
+            size="sm"
+            variant="bordered"
+            dismissible={false}
+            message="Alert nhỏ gọn không có nút đóng (size='sm', dismissible={false})."
+          />
+          <Alert
+            type="warning"
+            size="sm"
+            variant="accent"
+            dismissible={false}
+            icon={<ShieldAlert className="h-4 w-4" strokeWidth={2} />}
+            title="Cảnh báo bảo mật tùy chỉnh icon"
+          >
+            Không chia sẻ cụm từ khôi phục (Seed Phrase) hoặc Private Key cho bất kỳ ai.
+          </Alert>
+        </div>
+      </Card>
+    </div>
   );
 }
 
@@ -61,15 +112,9 @@ export const alertDemoEntry: ComponentDemoEntry = {
 export function AlertDemo() {
   return (
     <div className="space-y-3">
-      <Alert type="info" variant="soft" title="Information" dismissible>
-        General hint message.
-      </Alert>
-      <Alert type="success" variant="accent" title="Confirmed" dismissible>
-        Transaction confirmed on-chain.
-      </Alert>
-      <Alert type="warning" variant="bordered" title="Warning">
-        Switch to the correct EVM network.
-      </Alert>
+      <Alert type="info" variant="soft" title="Thông tin" message="Nội dung chi tiết." dismissible />
+      <Alert type="success" variant="bordered" title="Thành công" message="Giao dịch hoàn tất." />
+      <Alert type="warning" variant="accent" size="sm" message="Cảnh báo gọn nhẹ." dismissible={false} />
     </div>
   );
 }`,

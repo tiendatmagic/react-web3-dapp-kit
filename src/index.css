@@ -772,8 +772,69 @@ html.dark .skeleton-shimmer :is(.bg-slate-100, .bg-slate-200, .bg-slate-300, .da
     @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold select-none cursor-pointer bg-transparent text-slate-600 hover:bg-slate-100 hover:text-slate-900 active:scale-[0.98] transition-[transform,scale,background-color,opacity] duration-150 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-white disabled:opacity-50 disabled:cursor-not-allowed;
   }
 
+  .btn-success {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold select-none cursor-pointer bg-emerald-500 text-white shadow-xs hover:bg-emerald-600 active:scale-[0.98] transition-[transform,scale,background-color,box-shadow,opacity] duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-info {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold select-none cursor-pointer bg-sky-500 text-white shadow-xs hover:bg-sky-600 active:scale-[0.98] transition-[transform,scale,background-color,box-shadow,opacity] duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
   .btn-danger {
     @apply inline-flex items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-sm font-bold select-none cursor-pointer bg-rose-500 text-white shadow-xs hover:bg-rose-600 active:scale-[0.98] transition-[transform,scale,background-color,box-shadow,opacity] duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .btn-group-attached > button,
+  .btn-group-attached > a {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .btn-group-attached > :not(:first-child) {
+    margin-left: -1px;
+  }
+
+  .btn-group-attached > :first-child {
+    border-top-left-radius: 0.75rem;
+    border-bottom-left-radius: 0.75rem;
+  }
+
+  .btn-group-attached > :last-child {
+    border-top-right-radius: 0.75rem;
+    border-bottom-right-radius: 0.75rem;
+  }
+
+  .btn-group-attached > :hover,
+  .btn-group-attached > :focus-visible {
+    position: relative;
+    z-index: 1;
+  }
+
+  .btn-group-attached-vertical > button,
+  .btn-group-attached-vertical > a {
+    border-radius: 0;
+    box-shadow: none;
+    justify-content: flex-start;
+  }
+
+  .btn-group-attached-vertical > :not(:first-child) {
+    margin-top: -1px;
+  }
+
+  .btn-group-attached-vertical > :first-child {
+    border-top-left-radius: 0.75rem;
+    border-top-right-radius: 0.75rem;
+  }
+
+  .btn-group-attached-vertical > :last-child {
+    border-bottom-left-radius: 0.75rem;
+    border-bottom-right-radius: 0.75rem;
+  }
+
+  .btn-group-attached-vertical > :hover,
+  .btn-group-attached-vertical > :focus-visible {
+    position: relative;
+    z-index: 1;
   }
 
   .btn-danger-light {

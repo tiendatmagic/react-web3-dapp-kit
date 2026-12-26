@@ -1,35 +1,46 @@
-import { Compass, Folder } from 'lucide-react';
+import { Layers, Wallet } from 'lucide-react';
 import { Breadcrumb, Card } from '@/shared/components';
 import type { ComponentDemoEntry, ComponentDemoProps } from '@/features/components/types';
 
 function BreadcrumbDemo({ onNavigate }: ComponentDemoProps) {
   return (
-    <div className="space-y-5">
-      <Card className="space-y-2">
-        <span className="form-label">Standard (SPA Navigate)</span>
+    <div className="space-y-6">
+      <Card className="space-y-4">
+        <div>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Breadcrumb mặc định (Icons &amp; SPA Navigation)
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            Sử dụng onHomeClick và onClick để điều hướng mượt mà không tải lại trang.
+          </p>
+        </div>
+
         <Breadcrumb
-          showHome
           onHomeClick={() => onNavigate('/')}
           items={[
-            { label: 'Components', href: '/', onClick: () => onNavigate('/') },
-            {
-              label: 'Navigation',
-              href: '/?category=navigation',
-              onClick: () => onNavigate('/?category=navigation'),
-            },
+            { label: 'Components', icon: <Layers className="h-3.5 w-3.5" />, onClick: () => onNavigate('/') },
+            { label: 'Web3', icon: <Wallet className="h-3.5 w-3.5" />, onClick: () => onNavigate('/web3-demo') },
             { label: 'Breadcrumb' },
           ]}
         />
       </Card>
 
-      <Card className="space-y-2">
-        <span className="form-label">With Icons &amp; Hidden Home</span>
+      <Card className="space-y-4">
+        <div>
+          <h2 className="text-base font-bold text-slate-900 dark:text-white">
+            Ẩn nút Trang chủ (showHome=&#123;false&#125;)
+          </h2>
+          <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+            Hữu ích khi đặt bên trong panel con hoặc modal đa bước.
+          </p>
+        </div>
+
         <Breadcrumb
           showHome={false}
           items={[
-            { label: 'Thư viện', icon: <Folder className="h-3.5 w-3.5" />, href: '/', onClick: () => onNavigate('/') },
-            { label: 'Điều hướng', icon: <Compass className="h-3.5 w-3.5" />, href: '/?category=navigation', onClick: () => onNavigate('/?category=navigation') },
-            { label: 'Chi tiết' },
+            { label: 'Settings', onClick: () => onNavigate('/') },
+            { label: 'Networks', onClick: () => onNavigate('/') },
+            { label: 'BNB Smart Chain' },
           ]}
         />
       </Card>
@@ -45,9 +56,10 @@ export const breadcrumbDemoEntry: ComponentDemoEntry = {
 export function BreadcrumbDemo() {
   return (
     <Breadcrumb
-      showHome
+      onHomeClick={() => console.log('home')}
       items={[
-        { label: 'Components', href: '/' },
+        { label: 'Components', onClick: () => console.log('components') },
+        { label: 'Navigation' },
         { label: 'Breadcrumb' },
       ]}
     />

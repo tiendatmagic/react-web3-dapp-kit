@@ -6,6 +6,8 @@ export type ButtonVariant =
   | 'secondary'
   | 'outline'
   | 'ghost'
+  | 'success'
+  | 'info'
   | 'danger'
   | 'danger-light'
   | 'cancel';
@@ -17,6 +19,8 @@ const VARIANT_CLASSES: Record<ButtonVariant, string> = {
   secondary: 'btn-secondary',
   outline: 'btn-outline',
   ghost: 'btn-ghost',
+  success: 'btn-success',
+  info: 'btn-info',
   danger: 'btn-danger',
   'danger-light': 'btn-danger-light',
   cancel: 'btn-cancel',

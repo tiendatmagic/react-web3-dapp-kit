@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Lock, RefreshCw } from 'lucide-react';
+import { RefreshCw } from 'lucide-react';
+import { useToast } from '@/core/contexts/toast.context';
 import { Button, Card, InputOtp } from '@/shared/components';
 import type { ComponentDemoEntry } from '@/features/components/types';
 
 function InputOtpDemo() {
+  const { showToast } = useToast();
   const [standard, setStandard] = useState('123');
   const [countdown, setCountdown] = useState(0);
   const [pin, setPin] = useState('4829');
@@ -36,27 +38,33 @@ function InputOtpDemo() {
 
   return (
     <Card className="space-y-5">
-      <h4 className="flex items-center gap-2 text-xs font-black text-slate-400 dark:text-slate-500">
-        <Lock className="h-3.5 w-3.5 text-primary" strokeWidth={2.2} />
-        Xác thực OTP &amp; Mã PIN
-      </h4>
+      <div>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+          Xác thực OTP &amp; Mã PIN
+        </h2>
+        <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
+          Đầy đủ các chế độ: numeric, mask, alphanumeric, uppercase, onComplete, invalid shake, disabled và readOnly.
+        </p>
+      </div>
 
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <div className="space-y-4 rounded-xl border border-slate-200/60 bg-slate-100/50 p-4 dark:border-slate-800/60 dark:bg-slate-900/40">
           <div>
             <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">
-              1. OTP 6 chữ số (Standard)
+              1. OTP 6 chữ số (Standard &amp; onComplete)
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
               Tự nhảy ô, hỗ trợ paste &amp; hiệu ứng sóng khi nhập đủ mã.
             </span>
           </div>
           <InputOtp
+            label="Mã xác thực 6 số"
             length={6}
             groupSize={3}
             showSeparator
             value={standard}
             onChange={setStandard}
+            onComplete={(code) => showToast(`Đã nhập đủ mã OTP: ${code}`, 'success')}
           />
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs text-slate-500">
@@ -77,13 +85,14 @@ function InputOtpDemo() {
         <div className="space-y-4 rounded-xl border border-slate-200/60 bg-slate-100/50 p-4 dark:border-slate-800/60 dark:bg-slate-900/40">
           <div>
             <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">
-              2. Mã PIN bảo mật (Masked)
+              2. Mã PIN bảo mật (Masked · lg)
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Ẩn ký tự bằng dấu chấm, kích cỡ lớn `lg`.
+              Ẩn ký tự bằng dấu chấm, kích cỡ lớn lg.
             </span>
           </div>
           <InputOtp
+            label="Mã PIN"
             length={4}
             groupSize={0}
             showSeparator={false}
@@ -105,10 +114,10 @@ function InputOtpDemo() {
         <div className="space-y-4 rounded-xl border border-slate-200/60 bg-slate-100/50 p-4 dark:border-slate-800/60 dark:bg-slate-900/40">
           <div>
             <span className="block text-xs font-bold text-slate-800 dark:text-slate-200">
-              3. Chữ &amp; số viết hoa (Alphanumeric)
+              3. Chữ &amp; số viết hoa (Alphanumeric · sm) &amp; ReadOnly
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Tự động chuyển sang in hoa, kích cỡ nhỏ `sm`.
+              Tự động chuyển sang in hoa, kích cỡ nhỏ sm.
             </span>
           </div>
           <InputOtp
@@ -120,9 +129,16 @@ function InputOtpDemo() {
             value={alpha}
             onChange={setAlpha}
           />
-          <span className="block font-mono text-xs text-slate-500">
-            code: <strong className="text-primary">{alpha || '(empty)'}</strong>
-          </span>
+          <InputOtp
+            label="ReadOnly (type=any)"
+            length={4}
+            groupSize={0}
+            type="any"
+            size="sm"
+            readOnly
+            value="X7#2"
+            onChange={() => {}}
+          />
         </div>
 
         <div className="space-y-4 rounded-xl border border-slate-200/60 bg-slate-100/50 p-4 dark:border-slate-800/60 dark:bg-slate-900/40">
@@ -131,7 +147,7 @@ function InputOtpDemo() {
               4. Trạng thái lỗi (Shake) &amp; Disabled
             </span>
             <span className="text-[11px] text-slate-500 dark:text-slate-400">
-              Rung lắc khi sai mã hoặc nhập ký tự không hợp lệ.
+              Rung lắc khi sai mã hoặc khóa toàn bộ ô nhập với disabled.
             </span>
           </div>
           <InputOtp
@@ -153,6 +169,16 @@ function InputOtpDemo() {
               Xóa
             </Button>
           </div>
+          <InputOtp
+            label="Disabled State"
+            length={6}
+            groupSize={3}
+            showSeparator
+            disabled
+            size="sm"
+            value="123456"
+            onChange={() => {}}
+          />
         </div>
       </div>
     </Card>
@@ -170,11 +196,13 @@ export function InputOtpDemo() {
 
   return (
     <InputOtp
+      label="Mã xác thực"
       length={6}
       groupSize={3}
       showSeparator
       value={otp}
       onChange={setOtp}
+      onComplete={(code) => console.log('OTP:', code)}
     />
   );
 }`,

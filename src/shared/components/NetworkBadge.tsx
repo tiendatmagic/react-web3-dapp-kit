@@ -76,23 +76,25 @@ export function NetworkBadge() {
       </Button>
 
       {open && (
-        <div className="glass-popover animate-popover-in custom-scrollbar absolute -right-20 z-50 mt-2 max-h-80 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-2 sm:right-0">
+        <div className="glass-popover animate-popover-in custom-scrollbar overscroll-contain absolute -right-20 z-50 mt-2 max-h-80 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-1.5 sm:right-0">
           <p className="form-label px-2.5 py-1.5">
             {t('wallet.popular_networks')}
           </p>
-          <div className="space-y-0.5">
+          <div role="listbox" className="space-y-0.5">
             {SUPPORTED_CHAINS.map((chain) => {
               const active = chain.id === activeChain.id;
               return (
                 <button
                   key={chain.id}
                   type="button"
+                  role="option"
+                  aria-selected={active}
                   disabled={switchingId !== null}
                   onClick={() => handleSelectChain(chain.id)}
-                  className={`flex w-full items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-left text-sm font-semibold select-none transition-[background-color,opacity] duration-150 ${
+                  className={`flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold select-none transition-[background-color,opacity] duration-150 disabled:cursor-not-allowed disabled:opacity-60 ${
                     active
-                      ? 'bg-primary/[0.08] font-bold text-primary dark:bg-primary/[0.15]'
-                      : 'text-slate-700 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-slate-800/60'
+                      ? 'bg-primary/[0.08] font-bold text-primary hover:bg-primary/[0.12] dark:bg-primary/[0.15] dark:hover:bg-primary/[0.2]'
+                      : 'text-slate-700 hover:bg-slate-100/80 hover:text-slate-900 dark:text-slate-200 dark:hover:bg-slate-800/70 dark:hover:text-white'
                   }`}
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -105,7 +107,7 @@ export function NetworkBadge() {
                   {switchingId === chain.id ? (
                     <span className="shrink-0 text-xs font-medium text-slate-400">...</span>
                   ) : active ? (
-                    <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={3} />
+                    <Check className="h-4 w-4 shrink-0 text-primary" strokeWidth={2.5} />
                   ) : (
                     <span className="shrink-0 font-mono text-[11px] text-slate-400 dark:text-slate-500">
                       {chain.id}

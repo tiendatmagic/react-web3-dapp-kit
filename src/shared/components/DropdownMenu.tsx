@@ -49,6 +49,7 @@ export interface DropdownMenuProps {
   onItemClick?: (item: DropdownMenuItem) => void;
   onCheckboxChange?: (item: DropdownMenuItem, checked: boolean) => void;
   onRadioChange?: (item: DropdownMenuItem, value: string | number) => void;
+  onOpenChange?: (open: boolean) => void;
   className?: string;
 }
 
@@ -67,12 +68,17 @@ export function DropdownMenu({
   onItemClick,
   onCheckboxChange,
   onRadioChange,
+  onOpenChange,
   className = '',
 }: DropdownMenuProps) {
   const { t } = useI18n();
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    onOpenChange?.(open);
+  }, [open, onOpenChange]);
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({
     position: 'fixed',
     zIndex: 85,
