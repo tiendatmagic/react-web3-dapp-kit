@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AlertTriangle, Check, ChevronDown } from 'lucide-react';
+import { AlertTriangle, Check, Globe } from 'lucide-react';
 import { useActiveWalletChain, useSwitchActiveWalletChain } from 'thirdweb/react';
 import { SUPPORTED_CHAINS, getChainLabel } from '@/core/config/chains.config';
 import { useI18n } from '@/core/contexts/i18n.context';
@@ -61,25 +61,22 @@ export function NetworkBadge() {
     <div className="relative" ref={dropdownRef}>
       <Button
         variant={isSupported ? 'outline' : 'danger-light'}
+        size="icon"
         onClick={() => setOpen((prev) => !prev)}
+        title={getChainLabel(activeChain.id)}
         aria-label={getChainLabel(activeChain.id)}
         aria-expanded={open}
-        className="h-10 px-2.5 font-bold sm:px-3"
+        className="h-8 w-8 shrink-0 p-0 min-[380px]:h-9 min-[380px]:w-9 sm:h-10 sm:w-10"
       >
         {!isSupported ? (
-          <AlertTriangle className="h-4 w-4 text-rose-500" strokeWidth={2} />
+          <AlertTriangle className="h-4 w-4 text-rose-500 min-[380px]:h-4.5 min-[380px]:w-4.5" strokeWidth={2} />
         ) : (
-          <span
-            className="h-2.5 w-2.5 shrink-0 rounded-full"
-            style={{ backgroundColor: getChainColor(activeChain.id) }}
-          />
+          <Globe className="h-4 w-4 min-[380px]:h-4.5 min-[380px]:w-4.5 sm:h-5 sm:w-5" strokeWidth={2} />
         )}
-        <span className="hidden xl:inline">{getChainLabel(activeChain.id)}</span>
-        <ChevronDown className="h-3.5 w-3.5 opacity-60" strokeWidth={2} />
       </Button>
 
       {open && (
-        <div className="glass-popover animate-popover-in custom-scrollbar absolute right-0 z-50 mt-2 max-h-80 w-64 overflow-y-auto rounded-xl p-2">
+        <div className="glass-popover animate-popover-in custom-scrollbar absolute -right-20 z-50 mt-2 max-h-80 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-2 sm:right-0">
           <p className="form-label px-2.5 py-1.5">
             {t('wallet.popular_networks')}
           </p>

@@ -896,7 +896,7 @@ html.dark button.tw-connected-wallet:hover:not(:disabled) {
   }
 
   button.tw-connected-wallet {
-    height: 38px !important;
+    height: 36px !important;
     padding: 0 6px !important;
     gap: 6px !important;
     max-width: calc(100vw - 118px) !important;
@@ -913,6 +913,37 @@ html.dark button.tw-connected-wallet:hover:not(:disabled) {
   button.tw-connected-wallet span {
     font-size: 0.75rem !important;
     line-height: 1.2 !important;
+  }
+}
+
+@media (max-width: 379px) {
+  button.tw-connect-wallet {
+    height: 32px !important;
+    padding: 0 8px !important;
+    font-size: 0.6875rem !important;
+    white-space: nowrap !important;
+    max-width: calc(100vw - 172px) !important;
+  }
+
+  button.tw-connected-wallet {
+    height: 32px !important;
+    padding: 0 5px !important;
+    gap: 5px !important;
+    max-width: calc(100vw - 172px) !important;
+    overflow: hidden !important;
+  }
+
+  button.tw-connected-wallet > div:first-child,
+  button.tw-connected-wallet img {
+    width: 18px !important;
+    height: 18px !important;
+    min-width: 18px !important;
+    min-height: 18px !important;
+  }
+
+  button.tw-connected-wallet span {
+    font-size: 0.6875rem !important;
+    line-height: 1.15 !important;
   }
 }
 

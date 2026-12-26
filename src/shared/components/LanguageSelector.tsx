@@ -1,8 +1,34 @@
 import { useEffect, useRef, useState } from 'react';
-import { Globe, Check, ChevronDown } from 'lucide-react';
-import { SUPPORTED_LANGUAGES } from '@/core/i18n/i18n.types';
+import { Check, ChevronDown } from 'lucide-react';
+import { SUPPORTED_LANGUAGES, type SupportedLang } from '@/core/i18n/i18n.types';
 import { useI18n } from '@/core/contexts/i18n.context';
 import { Button } from '@/shared/components/Button';
+
+function LanguageFlag({ code, className }: { code: SupportedLang; className?: string }) {
+  if (code === 'vi') {
+    return (
+      <svg viewBox="0 0 640 480" aria-hidden="true" className={className}>
+        <rect width="640" height="480" fill="#da251d" />
+        <polygon
+          points="320,96 352.3,195.5 456.9,195.5 372.3,257 404.6,356.5 320,295 235.4,356.5 267.7,257 183.1,195.5 287.7,195.5"
+          fill="#ff0"
+        />
+      </svg>
+    );
+  }
+
+  return (
+    <svg viewBox="0 0 640 480" aria-hidden="true" className={className}>
+      <rect width="640" height="480" fill="#bd3d44" />
+      <path d="M0 55.4h640M0 129.2h640M0 203h640M0 276.9h640M0 350.8h640M0 424.6h640" stroke="#fff" strokeWidth="37" />
+      <rect width="286" height="259" fill="#192f5d" />
+      <path
+        d="M28 34l7 21h22L39 68l7 21-18-13-18 13 7-21L0 55h21zM98 34l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22zM168 34l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22zM238 34l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22zM63 111l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22zM133 111l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22zM203 111l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22zM28 188l7 21h22l-18 13 7 21-18-13-18 13 7-21L0 209h21zM98 188l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22zM168 188l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22zM238 188l7 21h22l-18 13 7 21-18-13-18 13 7-21-18-13h22z"
+        fill="#fff"
+      />
+    </svg>
+  );
+}
 
 export function LanguageSelector() {
   const { lang, setLang, t } = useI18n();
@@ -27,15 +53,22 @@ export function LanguageSelector() {
         variant="outline"
         onClick={() => setOpen((prev) => !prev)}
         aria-label={t('language.select')}
-        className="h-10 px-2 font-bold sm:px-2.5"
+        aria-expanded={open}
+        className="h-8 gap-1 px-1.5 font-bold min-[380px]:h-9 min-[380px]:gap-1.5 min-[380px]:px-2 sm:h-10 sm:px-2.5"
       >
-        <Globe className="hidden h-4 w-4 opacity-80 sm:block" strokeWidth={2} />
+        <LanguageFlag
+          code={current.code}
+          className="hidden h-3 w-4 shrink-0 overflow-hidden rounded-[2px] border border-slate-200/50 shadow-xs min-[360px]:block sm:h-3.5 sm:w-5 dark:border-slate-700/50"
+        />
         <span className="text-xs sm:text-sm">{current.shortLabel}</span>
-        <ChevronDown className="h-3.5 w-3.5 opacity-60" strokeWidth={2} />
+        <ChevronDown
+          className={`h-3 w-3 opacity-60 transition-transform duration-150 min-[380px]:h-3.5 min-[380px]:w-3.5 ${open ? 'rotate-180' : ''}`}
+          strokeWidth={2}
+        />
       </Button>
 
       {open && (
-        <div className="glass-popover animate-popover-in absolute right-0 z-50 mt-2 w-44 overflow-hidden rounded-xl p-1.5">
+        <div className="glass-popover animate-popover-in absolute left-0 z-50 mt-2 w-44 overflow-hidden rounded-xl p-1.5 sm:right-0 sm:left-auto">
           <p className="form-label whitespace-nowrap px-2.5 py-1.5">
             {t('language.select')}
           </p>
@@ -55,10 +88,11 @@ export function LanguageSelector() {
                     : 'text-slate-700 hover:bg-slate-100/80 dark:text-slate-200 dark:hover:bg-slate-800/60'
                 }`}
               >
-                <span className="flex min-w-0 items-center gap-2">
-                  <span className="font-mono text-[11px] font-bold opacity-75">
-                    {item.shortLabel}
-                  </span>
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <LanguageFlag
+                    code={item.code}
+                    className="h-3.5 w-5 shrink-0 overflow-hidden rounded-[2px] border border-slate-200/50 shadow-xs dark:border-slate-700/50"
+                  />
                   <span className="truncate">{item.nativeName}</span>
                 </span>
                 {active && <Check className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={2.5} />}
