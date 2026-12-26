@@ -1,12 +1,27 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Globe, Home, Layers, LogOut, Moon, Sun, Wallet } from 'lucide-react';
+import { useActiveWallet, useDisconnect } from 'thirdweb/react';
+import { COMPONENT_CATALOG } from '@/core/config/component-catalog.config';
 import { isThirdwebConfigured } from '@/core/config/thirdweb.config';
 import { useI18n } from '@/core/contexts/i18n.context';
-import { Alert } from '@/shared/components';
+import { useTheme } from '@/core/contexts/theme.context';
+import { Alert, CommandPalette, SkeletonLoader, type CommandItem } from '@/shared/components';
 import { Header } from '@/shared/layout/Header';
+import { RouteErrorBoundary } from '@/shared/layout/RouteErrorBoundary';
 import { Sidebar } from '@/shared/layout/Sidebar';
-import { ComponentDetailPage } from '@/features/components/ComponentDetailPage';
 import { HomePage } from '@/features/home/HomePage';
-import { Web3DemoPage } from '@/features/web3-demo/Web3DemoPage';
+
+const ComponentDetailPage = lazy(() =>
+  import('@/features/components/ComponentDetailPage').then((m) => ({
+    default: m.ComponentDetailPage,
+  })),
+);
+
+const Web3DemoPage = lazy(() =>
+  import('@/features/web3-demo/Web3DemoPage').then((m) => ({
+    default: m.Web3DemoPage,
+  })),
+);
 
 interface RouteLocation {
   pathname: string;
@@ -27,7 +42,11 @@ function readLocation(): RouteLocation {
 export function App() {
   const [location, setLocation] = useState<RouteLocation>(readLocation);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const { t } = useI18n();
+  const lastGKeyTimeRef = useRef<number>(0);
+  const { lang, setLang, t } = useI18n();
+  const { theme, toggleTheme } = useTheme();
+  const activeWallet = useActiveWallet();
+  const { disconnect } = useDisconnect();
 
   const navigate = useCallback((nextPath: string) => {
     const [rawPathname, rawSearch = ''] = nextPath.split('?');
@@ -49,6 +68,132 @@ export function App() {
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    function handleChordKeydown(event: KeyboardEvent) {
+      if (typeof event.key !== 'string') return;
+      if (event.defaultPrevented || event.isComposing) return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      if (document.body.style.overflow === 'hidden') return;
+
+      const target = event.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      const key = event.key.toLowerCase();
+      const now = Date.now();
+
+      if (key === 'g') {
+        lastGKeyTimeRef.current = now;
+        return;
+      }
+
+      if (now - lastGKeyTimeRef.current <= 1000) {
+        if (key === 'h') {
+          event.preventDefault();
+          lastGKeyTimeRef.current = 0;
+          navigate('/');
+        } else if (key === 'w') {
+          event.preventDefault();
+          lastGKeyTimeRef.current = 0;
+          navigate('/web3-demo');
+        } else {
+          lastGKeyTimeRef.current = 0;
+        }
+      }
+    }
+
+    window.addEventListener('keydown', handleChordKeydown);
+    return () => window.removeEventListener('keydown', handleChordKeydown);
+  }, [navigate]);
+
+  const globalCommands = useMemo<readonly CommandItem[]>(() => {
+    const actionGroup = t('command_palette.group_actions');
+    const navGroup = t('command_palette.group_navigation');
+    const componentGroup = t('command_palette.group_components');
+
+    const quickActions: CommandItem[] = [
+      {
+        id: 'action-theme',
+        title: t('command_palette.action_toggle_theme'),
+        subtitle: t('command_palette.action_toggle_theme_sub'),
+        group: actionGroup,
+        icon:
+          theme === 'dark' ? (
+            <Sun className="h-4 w-4" strokeWidth={2.2} />
+          ) : (
+            <Moon className="h-4 w-4" strokeWidth={2.2} />
+          ),
+        keywords: ['theme', 'dark', 'light', 'giao dien', 'sang', 'toi'],
+        action: toggleTheme,
+      },
+      {
+        id: 'action-lang',
+        title: t('command_palette.action_switch_lang'),
+        subtitle: t('command_palette.action_switch_lang_sub'),
+        group: actionGroup,
+        icon: <Globe className="h-4 w-4" strokeWidth={2.2} />,
+        keywords: ['language', 'vi', 'en', 'ngon ngu', 'i18n'],
+        action: () => setLang(lang === 'vi' ? 'en' : 'vi'),
+      },
+    ];
+
+    if (activeWallet) {
+      quickActions.push({
+        id: 'action-disconnect',
+        title: t('command_palette.action_disconnect_wallet'),
+        group: actionGroup,
+        icon: <LogOut className="h-4 w-4" strokeWidth={2.2} />,
+        keywords: ['wallet', 'disconnect', 'logout', 'ngat ket noi', 'vi'],
+        action: () => disconnect(activeWallet),
+      });
+    }
+
+    const navCommands: CommandItem[] = [
+      {
+        id: 'nav-home',
+        title: t('nav.home'),
+        subtitle: '/',
+        group: navGroup,
+        icon: <Home className="h-4 w-4" strokeWidth={2.2} />,
+        shortcut: ['G', 'H'],
+        keywords: ['home', 'catalog', 'trang chu'],
+        action: () => navigate('/'),
+      },
+      {
+        id: 'nav-web3-demo',
+        title: t('nav.web3_demo'),
+        subtitle: '/web3-demo',
+        group: navGroup,
+        icon: <Wallet className="h-4 w-4" strokeWidth={2.2} />,
+        shortcut: ['G', 'W'],
+        keywords: ['web3', 'wallet', 'demo', 'vi', 'metamask'],
+        action: () => navigate('/web3-demo'),
+      },
+    ];
+
+    const componentCommands: CommandItem[] = COMPONENT_CATALOG.filter(
+      (item) => item.slug !== 'web3-demo',
+    ).map((item) => ({
+      id: `comp-${item.slug}`,
+      title: item.title,
+      subtitle: t(item.descKey),
+      group: componentGroup,
+      icon: <Layers className="h-4 w-4" strokeWidth={2.2} />,
+      badge: t(`catalog.categories.${item.category}`),
+      keywords: [...item.keywords, item.slug],
+      action: () => navigate(item.route),
+    }));
+
+    return [...quickActions, ...navCommands, ...componentCommands];
+  }, [activeWallet, disconnect, lang, navigate, setLang, t, theme, toggleTheme]);
 
   const currentPath = location.pathname;
   const componentSlug = currentPath.startsWith('/components/')
@@ -85,14 +230,40 @@ export function App() {
           )}
 
           {currentPath === '/web3-demo' || currentPath.startsWith('/web3-demo/') ? (
-            <Web3DemoPage onNavigate={navigate} />
+            <RouteErrorBoundary
+              resetKey={currentPath}
+              title={t('route_error.title')}
+              description={t('route_error.description')}
+              retryLabel={t('route_error.retry')}
+              reloadLabel={t('route_error.reload')}
+            >
+              <Suspense fallback={<SkeletonLoader type="dashboard" />}>
+                <Web3DemoPage onNavigate={navigate} />
+              </Suspense>
+            </RouteErrorBoundary>
           ) : componentSlug ? (
-            <ComponentDetailPage slug={componentSlug} onNavigate={navigate} />
+            <RouteErrorBoundary
+              resetKey={currentPath}
+              title={t('route_error.title')}
+              description={t('route_error.description')}
+              retryLabel={t('route_error.retry')}
+              reloadLabel={t('route_error.reload')}
+            >
+              <Suspense fallback={<SkeletonLoader type="dashboard" />}>
+                <ComponentDetailPage slug={componentSlug} onNavigate={navigate} />
+              </Suspense>
+            </RouteErrorBoundary>
           ) : (
             <HomePage search={location.search} onNavigate={navigate} />
           )}
         </main>
       </div>
+
+      <CommandPalette
+        items={globalCommands}
+        useGlobalService
+        enableGlobalShortcut
+      />
     </div>
   );
 }

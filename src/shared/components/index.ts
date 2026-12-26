@@ -58,6 +58,11 @@ export {
   type ChipSuggestion,
   type ChipSuggestionInput,
 } from './ChipInput';
+export {
+  CommandPalette,
+  type CommandItem,
+  type CommandPaletteProps,
+} from './CommandPalette';
 export { ConfirmModal, type ConfirmModalProps } from './ConfirmModal';
 export { ConnectWalletButton } from './ConnectWalletButton';
 export { CopyToClipboard, type CopySize, type CopyToClipboardProps } from './CopyToClipboard';
@@ -89,6 +94,7 @@ export {
   type OtpInputSize,
   type OtpInputType,
 } from './InputOtp';
+export { Kbd, type KbdProps } from './Kbd';
 export { KeyValueList, type KeyValueItem, type KeyValueListProps } from './KeyValueList';
 export { LanguageSelector } from './LanguageSelector';
 export { Modal, type ModalProps, type ModalSize } from './Modal';

@@ -483,10 +483,14 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
 @layer base {
   html {
     @apply bg-slate-50 max-w-[100vw];
+    color-scheme: light;
+    scrollbar-color: rgb(203 213 225) transparent;
   }
 
   html.dark {
     @apply bg-slate-950;
+    color-scheme: dark;
+    scrollbar-color: rgb(51 65 85) transparent;
   }
 
   body {
@@ -610,6 +614,31 @@ html.dark :-ms-input-placeholder {
 @utility animate-calendar-prev {
   animation: calendarSlidePrev 160ms cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform, opacity;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-slate-300;
+}
+
+html.dark ::-webkit-scrollbar-thumb {
+  @apply bg-slate-700;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-400;
+}
+
+html.dark ::-webkit-scrollbar-thumb:hover {
+  @apply bg-slate-600;
 }
 
 @utility no-scrollbar {

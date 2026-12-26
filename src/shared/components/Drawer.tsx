@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import { lockBodyScroll } from '@/core/utils/scroll-lock.utils';
 import { Button } from '@/shared/components/Button';
 
 export type DrawerPosition = 'right' | 'left' | 'bottom';
@@ -64,8 +65,7 @@ export function Drawer({
 
   useEffect(() => {
     if (!mounted) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScroll = lockBodyScroll();
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape' && !e.defaultPrevented) {
@@ -75,7 +75,7 @@ export function Drawer({
 
     document.addEventListener('keydown', handleKeyDown);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScroll();
       document.removeEventListener('keydown', handleKeyDown);
     };
   }, [mounted, onClose]);

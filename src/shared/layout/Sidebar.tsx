@@ -4,6 +4,7 @@ import { ChevronLeft, Home, Moon, Sun, Wallet } from 'lucide-react';
 import { APP_CONFIG } from '@/core/config/app.config';
 import { useI18n } from '@/core/contexts/i18n.context';
 import { useTheme } from '@/core/contexts/theme.context';
+import { lockBodyScroll } from '@/core/utils/scroll-lock.utils';
 import { ThemeSwitcher } from '@/shared/components/ThemeSwitcher';
 import { Tooltip } from '@/shared/components/Tooltip';
 
@@ -89,11 +90,10 @@ export function Sidebar({
 
   useEffect(() => {
     if (!drawerMounted) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const releaseScroll = lockBodyScroll();
 
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') onMobileClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) onMobileClose();
     }
     function handleResize() {
       if (window.innerWidth >= 1024) onMobileClose();
@@ -102,7 +102,7 @@ export function Sidebar({
     document.addEventListener('keydown', handleKeyDown);
     window.addEventListener('resize', handleResize);
     return () => {
-      document.body.style.overflow = prevOverflow;
+      releaseScroll();
       document.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('resize', handleResize);
     };

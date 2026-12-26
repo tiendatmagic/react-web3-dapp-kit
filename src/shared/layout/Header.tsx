@@ -1,10 +1,12 @@
-import { Menu } from 'lucide-react';
+import { Menu, Search } from 'lucide-react';
 import { useActiveWalletChain } from 'thirdweb/react';
 import { APP_CONFIG } from '@/core/config/app.config';
 import { getChainLabel } from '@/core/config/chains.config';
+import { useCommandPalette } from '@/core/contexts/command-palette.context';
 import { useI18n } from '@/core/contexts/i18n.context';
 import { getChainColor } from '@/core/utils/blockchain.utils';
 import { ConnectWalletButton } from '@/shared/components/ConnectWalletButton';
+import { Kbd } from '@/shared/components/Kbd';
 import { LanguageSelector } from '@/shared/components/LanguageSelector';
 import { NetworkBadge } from '@/shared/components/NetworkBadge';
 
@@ -15,6 +17,7 @@ interface HeaderProps {
 
 export function Header({ onNavigate, onOpenMobileMenu }: HeaderProps) {
   const { t } = useI18n();
+  const { open: openCommandPalette } = useCommandPalette();
   const activeChain = useActiveWalletChain();
 
   return (
@@ -67,6 +70,21 @@ export function Header({ onNavigate, onOpenMobileMenu }: HeaderProps) {
         </div>
 
         <div className="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5">
+          <button
+            type="button"
+            onClick={openCommandPalette}
+            aria-label={t('command_palette.action_open_palette')}
+            className="hidden h-9 shrink-0 cursor-pointer items-center gap-2 rounded-xl border border-slate-200/60 bg-slate-100/80 px-2.5 text-slate-500 shadow-xs select-none transition-[transform,scale,background-color,box-shadow] duration-200 hover:bg-slate-200/80 hover:text-slate-900 active:scale-[0.98] sm:flex sm:h-10 sm:px-3 dark:border-slate-800/60 dark:bg-slate-900/80 dark:text-slate-400 dark:hover:bg-slate-800/80 dark:hover:text-white"
+          >
+            <Search className="h-4 w-4 shrink-0" strokeWidth={2.2} />
+            <span className="hidden text-xs font-bold whitespace-nowrap xl:inline">
+              {t('header.quick_search')}
+            </span>
+            <span className="ml-0.5 hidden items-center gap-0.5 sm:inline-flex">
+              <Kbd>Ctrl</Kbd>
+              <Kbd>K</Kbd>
+            </span>
+          </button>
           <LanguageSelector />
           <NetworkBadge />
           <ConnectWalletButton />

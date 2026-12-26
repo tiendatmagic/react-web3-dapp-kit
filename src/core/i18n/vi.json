@@ -1,11 +1,11 @@
 {
   "common": {
     "close": "Đóng",
+    "save": "Lưu",
     "copy": "Sao chép",
     "copied": "Đã sao chép",
     "confirm": "Xác nhận",
     "cancel": "Hủy",
-    "delete": "Xóa",
     "search": "Tìm kiếm...",
     "clear": "Xóa",
     "apply": "Áp dụng",
@@ -77,10 +77,11 @@
   "nav": {
     "home": "Trang chủ",
     "web3_demo": "Web3 Demo",
-    "components": "Components",
     "tagline": "Starter Kit",
-    "open_menu": "Mở menu",
-    "close_menu": "Đóng menu"
+    "open_menu": "Mở menu"
+  },
+  "header": {
+    "quick_search": "Tìm nhanh"
   },
   "language": {
     "select": "Chọn ngôn ngữ",
@@ -94,20 +95,13 @@
   "wallet": {
     "connect": "Kết nối ví",
     "modal_title": "Kết nối React Web3 Wallet",
-    "select_network": "Chọn mạng lưới",
     "popular_networks": "Chọn mạng phổ biến",
-    "active": "Đang dùng",
-    "no_network": "Chưa chọn mạng",
     "not_connected_title": "Chưa kết nối ví",
     "not_connected_desc": "Kết nối MetaMask, Trust Wallet, Binance Wallet, OKX Wallet, Coinbase Wallet hoặc Google để thử nghiệm các tính năng Web3.",
-    "current_info": "Thông tin ví hiện tại",
     "copy_address": "Sao chép địa chỉ ví",
     "view_on": "Xem trên {explorer}",
-    "native_balance": "Số dư gốc",
     "loading": "Đang tải...",
-    "wallet_type": "Loại ví",
-    "google_wallet": "Google / In-App Wallet",
-    "unknown": "Không xác định"
+    "google_wallet": "Google / In-App Wallet"
   },
   "env_warning": {
     "title": "Chưa cấu hình VITE_THIRDWEB_CLIENT_ID",
@@ -125,7 +119,6 @@
     "amount": "Số lượng",
     "network": "Mạng lưới",
     "copy_hash": "Sao chép Tx Hash",
-    "copied": "Đã sao chép",
     "view_explorer": "Xem trên {explorer}",
     "close": "Đóng",
     "toast_confirmed": "Giao dịch đã được xác nhận trên blockchain!",
@@ -255,11 +248,13 @@
       "toast": "Thông báo nhanh không chặn thao tác cho thành công, cảnh báo và lỗi.",
       "tooltip": "Chú thích nổi nhẹ nhàng khi rê chuột với vị trí linh hoạt.",
       "breadcrumb": "Đường dẫn điều hướng ngang có cuộn mượt, nút trang chủ và dấu tách.",
+      "command_palette": "Hộp thoại tìm kiếm nhanh và thực thi lệnh bằng phím tắt Ctrl+K / ⌘K.",
       "copy_to_clipboard": "Nút sao chép nhanh một chạm kèm hiệu ứng dấu tích xác nhận.",
       "pagination": "Phân trang chuẩn và phân trang chân bảng có chọn số dòng/trang.",
       "tab_group": "Thanh chuyển tab pill trượt mượt hỗ trợ icon và badge số lượng.",
       "accordion": "Khối mở/đóng FAQ hỗ trợ thu gọn mượt mà.",
       "divider": "Đường phân cách mảnh có thể kèm nhãn giữa hoặc nét đứt.",
+      "kbd": "Hiển thị phím tắt bàn phím với hiệu ứng nổi nhẹ kiểu keycap.",
       "page_headers": "Hero banner, PageHeader và SectionHeader chuẩn cho từng trang.",
       "ripple": "Hiệu ứng gợn sóng khi nhấn chuột hoặc chạm lên thẻ và nút.",
       "scroll_reveal": "Hiệu ứng hiện dần khi cuộn kết hợp bộ đếm số CountUpNumber.",
@@ -268,19 +263,68 @@
   },
   "speed_dial": {
     "directions_title": "Hướng mở rộng (Inline)",
-    "directions_desc": "Bấm vào từng nút \"+\" bên dưới để mở dải hành động nhanh với hiệu ứng bung tầng và nhãn nổi.",
     "dir_up": "Mở lên trên",
     "dir_right": "Mở sang phải",
     "dir_left": "Mở sang trái",
     "fixed_title": "Chế độ Fixed góc phải dưới (Mobile FAB)",
     "fixed_desc": "Bật công tắc bên dưới để hiện nút FAB nổi thật ở góc dưới bên phải màn hình kèm backdrop mờ.",
     "fixed_toggle": "Hiện FAB cố định",
+    "fixed_on_hint": "FAB cố định đang hiển thị ở góc dưới bên phải màn hình. Bấm vào nút \"+\" để mở backdrop mờ và chọn hành động nhanh.",
+    "fixed_off_hint": "Đang ẩn FAB cố định để không che nội dung. Bật công tắc phía trên để thử nghiệm chế độ Mobile FAB thực tế.",
     "action_send": "Gửi token",
     "action_swap": "Hoán đổi",
     "action_scan": "Quét QR",
-    "action_copy": "Sao chép ví",
     "last_action": "Thao tác vừa bấm",
     "clicked_toast": "Đã chọn hành động",
     "quick_actions_aria": "Thao tác nhanh"
+  },
+  "command_palette": {
+    "search_placeholder": "Gõ để tìm trang, component hoặc lệnh nhanh...",
+    "empty_title": "Không tìm thấy lệnh phù hợp",
+    "empty_desc": "Thử nhập từ khóa khác như theme, language hoặc tên component.",
+    "hint_navigate": "Di chuyển",
+    "hint_select": "Chọn",
+    "hint_close": "Đóng",
+    "results_label": "kết quả",
+    "group_actions": "Thao tác nhanh",
+    "group_navigation": "Điều hướng",
+    "group_components": "Components",
+    "action_open_palette": "Mở Command Palette",
+    "action_toggle_theme": "Chuyển giao diện Sáng / Tối",
+    "action_toggle_theme_sub": "Thay đổi chế độ hiển thị ngay lập tức",
+    "action_switch_lang": "Chuyển ngôn ngữ (VI / EN)",
+    "action_switch_lang_sub": "Đổi ngôn ngữ giao diện toàn ứng dụng",
+    "action_disconnect_wallet": "Ngắt kết nối ví",
+    "card_title": "Command Palette (Local & Global)",
+    "card_desc": "Hỗ trợ tìm kiếm không dấu, nhóm kết quả, phím tắt hiển thị và điều hướng bàn phím đầy đủ.",
+    "open_btn": "Mở bản demo",
+    "last_executed": "Lệnh vừa chạy",
+    "executed_toast": "Đã thực thi",
+    "global_tip_title": "Phím tắt toàn cục Ctrl + K / ⌘ + K",
+    "global_tip_desc": "Ở bất kỳ trang nào trong ứng dụng, nhấn Ctrl+K (hoặc ⌘K trên macOS) hoặc bấm nút Tìm nhanh trên Header để mở Command Palette toàn cục.",
+    "demo_copy_addr": "Sao chép địa chỉ ví",
+    "demo_copy_addr_sub": "0x71C7...89A2",
+    "demo_create_tx": "Tạo giao dịch mới",
+    "demo_create_tx_sub": "Gửi token gốc hoặc tương tác hợp đồng",
+    "demo_switch_network": "Chuyển mạng sang Arbitrum",
+    "demo_switch_network_sub": "Arbitrum One (Chain ID: 42161)",
+    "demo_view_logs": "Xem Timeline hoạt động",
+    "demo_view_logs_sub": "/components/timeline"
+  },
+  "kbd_demo": {
+    "single_title": "Phím đơn (Single Keys)",
+    "combos_title": "Tổ hợp phím (Key Combos)",
+    "table_title": "Bảng phím tắt tham khảo",
+    "shortcut_palette": "Mở Command Palette",
+    "shortcut_search": "Tìm kiếm nhanh",
+    "shortcut_save": "Lưu thay đổi",
+    "shortcut_navigate": "Di chuyển lên / xuống trong danh sách",
+    "shortcut_close": "Đóng hộp thoại hoặc popover"
+  },
+  "route_error": {
+    "title": "Không thể tải trang",
+    "description": "Kết nối mạng bị gián đoạn hoặc ứng dụng vừa được cập nhật. Hãy thử tải lại trang.",
+    "retry": "Thử lại",
+    "reload": "Tải lại trang"
   }
 }

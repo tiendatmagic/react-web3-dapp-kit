@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThirdwebProvider } from 'thirdweb/react';
 import { installRpcFallback } from '@/core/config/rpc-fallback';
+import { CommandPaletteProvider } from '@/core/contexts/command-palette.context';
 import { I18nProvider } from '@/core/contexts/i18n.context';
 import { ThemeProvider } from '@/core/contexts/theme.context';
 import { ToastProvider } from '@/core/contexts/toast.context';
@@ -18,7 +19,9 @@ createRoot(document.getElementById('root')!).render(
         <ThirdwebProvider>
           <ToastProvider>
             <TxModalProvider>
-              <App />
+              <CommandPaletteProvider>
+                <App />
+              </CommandPaletteProvider>
             </TxModalProvider>
           </ToastProvider>
         </ThirdwebProvider>

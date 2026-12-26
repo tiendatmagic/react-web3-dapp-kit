@@ -1,11 +1,11 @@
 {
   "common": {
     "close": "Close",
+    "save": "Save",
     "copy": "Copy",
     "copied": "Copied",
     "confirm": "Confirm",
     "cancel": "Cancel",
-    "delete": "Delete",
     "search": "Search...",
     "clear": "Clear",
     "apply": "Apply",
@@ -77,10 +77,11 @@
   "nav": {
     "home": "Home",
     "web3_demo": "Web3 Demo",
-    "components": "Components",
     "tagline": "Starter Kit",
-    "open_menu": "Open menu",
-    "close_menu": "Close menu"
+    "open_menu": "Open menu"
+  },
+  "header": {
+    "quick_search": "Quick search"
   },
   "language": {
     "select": "Select language",
@@ -94,20 +95,13 @@
   "wallet": {
     "connect": "Connect Wallet",
     "modal_title": "Connect to React Web3 Wallet",
-    "select_network": "Select Network",
     "popular_networks": "Popular networks",
-    "active": "Active",
-    "no_network": "No network",
     "not_connected_title": "Wallet not connected",
     "not_connected_desc": "Connect MetaMask, Trust Wallet, Binance Wallet, OKX Wallet, Coinbase Wallet, or Google to test wallet features.",
-    "current_info": "Current wallet info",
     "copy_address": "Copy wallet address",
     "view_on": "View on {explorer}",
-    "native_balance": "Native balance",
     "loading": "Loading...",
-    "wallet_type": "Wallet type",
-    "google_wallet": "Google / In-App Wallet",
-    "unknown": "Unknown"
+    "google_wallet": "Google / In-App Wallet"
   },
   "env_warning": {
     "title": "VITE_THIRDWEB_CLIENT_ID is not configured",
@@ -125,7 +119,6 @@
     "amount": "Amount",
     "network": "Network",
     "copy_hash": "Copy transaction hash",
-    "copied": "Copied",
     "view_explorer": "View on {explorer}",
     "close": "Close",
     "toast_confirmed": "Transaction confirmed on-chain!",
@@ -255,11 +248,13 @@
       "toast": "Non-blocking notification toasts for success, info, warning, and error.",
       "tooltip": "Lightweight hover tooltip with automatic placement positioning.",
       "breadcrumb": "Scrollable path navigation trail with home button and separators.",
+      "command_palette": "Quick command dialog for searching pages, components, and actions via Ctrl+K / ⌘K.",
       "copy_to_clipboard": "One-click clipboard copy trigger with animated check confirmation.",
       "pagination": "Standard and table-footer pagination with rows-per-page selector.",
       "tab_group": "Sliding pill tab switcher supporting icons, badges, and smooth animation.",
       "accordion": "Collapsible FAQ and content panels with single or multi-expand mode.",
       "divider": "Horizontal hairline separator with optional centered text or dashed line.",
+      "kbd": "Keyboard shortcut indicator styled like a crisp keycap.",
       "page_headers": "Hero banner, PageHeader, and SectionHeader layout building blocks.",
       "ripple": "Touch-responsive ink ripple effect wrapping cards or interactive controls.",
       "scroll_reveal": "Intersection-based reveal animation paired with CountUpNumber counters.",
@@ -268,19 +263,68 @@
   },
   "speed_dial": {
     "directions_title": "Expansion Directions (Inline)",
-    "directions_desc": "Click any \"+\" trigger below to fan out quick actions with staggered spring motion and floating labels.",
     "dir_up": "Expand Up",
     "dir_right": "Expand Right",
     "dir_left": "Expand Left",
     "fixed_title": "Fixed Corner Mode (Mobile FAB)",
     "fixed_desc": "Toggle below to preview a real fixed FAB anchored at the bottom-right corner with a dimmed backdrop.",
     "fixed_toggle": "Show fixed FAB",
+    "fixed_on_hint": "The fixed FAB is now anchored at the bottom-right corner. Click the \"+\" trigger to open the dimmed backdrop and quick actions.",
+    "fixed_off_hint": "The fixed FAB is hidden to keep the page clear. Toggle the switch above to preview the real Mobile FAB mode.",
     "action_send": "Send Token",
     "action_swap": "Swap",
     "action_scan": "Scan QR",
-    "action_copy": "Copy Address",
     "last_action": "Last action",
     "clicked_toast": "Triggered action",
     "quick_actions_aria": "Quick actions"
+  },
+  "command_palette": {
+    "search_placeholder": "Type to search pages, components, or quick actions...",
+    "empty_title": "No matching commands",
+    "empty_desc": "Try another keyword such as theme, language, or a component name.",
+    "hint_navigate": "Navigate",
+    "hint_select": "Select",
+    "hint_close": "Close",
+    "results_label": "results",
+    "group_actions": "Quick Actions",
+    "group_navigation": "Navigation",
+    "group_components": "Components",
+    "action_open_palette": "Open Command Palette",
+    "action_toggle_theme": "Toggle Light / Dark theme",
+    "action_toggle_theme_sub": "Switch the display mode immediately",
+    "action_switch_lang": "Switch language (VI / EN)",
+    "action_switch_lang_sub": "Change the application language",
+    "action_disconnect_wallet": "Disconnect wallet",
+    "card_title": "Command Palette (Local & Global)",
+    "card_desc": "Supports accent-insensitive search, grouped results, shortcut hints, and full keyboard navigation.",
+    "open_btn": "Open demo",
+    "last_executed": "Last executed",
+    "executed_toast": "Executed",
+    "global_tip_title": "Global Shortcut Ctrl + K / ⌘ + K",
+    "global_tip_desc": "Anywhere in the app, press Ctrl+K (or ⌘K on macOS) or click Quick search in the Header to open the global Command Palette.",
+    "demo_copy_addr": "Copy wallet address",
+    "demo_copy_addr_sub": "0x71C7...89A2",
+    "demo_create_tx": "Create new transaction",
+    "demo_create_tx_sub": "Send native tokens or interact with a contract",
+    "demo_switch_network": "Switch network to Arbitrum",
+    "demo_switch_network_sub": "Arbitrum One (Chain ID: 42161)",
+    "demo_view_logs": "View activity Timeline",
+    "demo_view_logs_sub": "/components/timeline"
+  },
+  "kbd_demo": {
+    "single_title": "Single Keys",
+    "combos_title": "Key Combos",
+    "table_title": "Shortcut Reference Table",
+    "shortcut_palette": "Open Command Palette",
+    "shortcut_search": "Quick search",
+    "shortcut_save": "Save changes",
+    "shortcut_navigate": "Move up / down in list",
+    "shortcut_close": "Close dialog or popover"
+  },
+  "route_error": {
+    "title": "Unable to load page",
+    "description": "The network connection was interrupted or the app was just updated. Please try again or reload.",
+    "retry": "Retry",
+    "reload": "Reload page"
   }
 }

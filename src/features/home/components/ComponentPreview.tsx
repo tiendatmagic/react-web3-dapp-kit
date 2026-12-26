@@ -629,6 +629,42 @@ function renderArtwork(slug: string) {
           <span className="absolute h-2.5 w-2.5 rounded-full bg-[var(--color-primary)]" />
         </div>
       );
+    case 'command-palette':
+      return (
+        <div className="relative w-44 overflow-hidden rounded-xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex items-center justify-between border-b border-slate-200/70 px-2.5 py-2 dark:border-slate-800">
+            <span className="h-2 w-20 rounded-full bg-slate-300 dark:bg-slate-600" />
+            <span className="rounded border border-slate-200 bg-slate-100 px-1 py-0.5 font-mono text-[8px] font-bold text-slate-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-400">
+              Esc
+            </span>
+          </div>
+          <div className="space-y-1 p-1.5">
+            <div className="flex items-center gap-1.5 rounded-lg bg-[var(--color-primary)]/15 px-2 py-1.5">
+              <span className="h-2.5 w-2.5 rounded bg-[var(--color-primary)]/70" />
+              <span className="h-2 w-20 rounded-full bg-[var(--color-primary)]" />
+            </div>
+            <div className="flex items-center gap-1.5 rounded-lg px-2 py-1.5">
+              <span className="h-2.5 w-2.5 rounded bg-slate-200 dark:bg-slate-700" />
+              <span className="h-2 w-16 rounded-full bg-slate-300 dark:bg-slate-600" />
+            </div>
+          </div>
+        </div>
+      );
+    case 'kbd':
+      return (
+        <div className="relative flex items-center gap-2">
+          <span className="inline-flex min-h-[28px] min-w-[38px] items-center justify-center rounded-md border border-slate-200 bg-white px-2 font-mono text-[11px] font-bold text-slate-700 shadow-[0_2px_0_0_rgba(148,163,184,0.65)] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-[0_2px_0_0_rgba(2,6,23,0.9)]">
+            Ctrl
+          </span>
+          <span className="text-xs font-bold text-slate-400">+</span>
+          <span className="inline-flex min-h-[28px] min-w-[28px] items-center justify-center rounded-md border border-slate-200 bg-white px-2 font-mono text-[11px] font-bold text-slate-700 shadow-[0_2px_0_0_rgba(148,163,184,0.65)] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:shadow-[0_2px_0_0_rgba(2,6,23,0.9)]">
+            K
+          </span>
+          <span className="inline-flex min-h-[28px] min-w-[28px] items-center justify-center rounded-md border border-[var(--color-primary)]/40 bg-[var(--color-primary)]/10 px-2 font-mono text-[11px] font-bold text-[var(--color-primary)] shadow-[0_2px_0_0_rgba(13,148,136,0.35)]">
+            ⇧
+          </span>
+        </div>
+      );
     case 'scroll-reveal':
       return (
         <div className="relative flex items-end gap-2">

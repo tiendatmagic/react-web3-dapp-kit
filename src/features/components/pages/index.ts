@@ -1,96 +1,54 @@
 import type { ComponentDemoEntry } from '@/features/components/types';
-import { accordionDemoEntry } from './accordion-page/AccordionPage';
-import { actionStepperDemoEntry } from './action-stepper-page/ActionStepperPage';
-import { alertDemoEntry } from './alert-page/AlertPage';
-import { autocompleteDemoEntry } from './autocomplete-page/AutocompletePage';
-import { avatarDemoEntry } from './avatar-page/AvatarPage';
-import { badgeDemoEntry } from './badge-page/BadgePage';
-import { breadcrumbDemoEntry } from './breadcrumb-page/BreadcrumbPage';
-import { buttonGroupDemoEntry } from './button-group-page/ButtonGroupPage';
-import { cardDemoEntry } from './card-page/CardPage';
-import { checkboxDemoEntry } from './checkbox-page/CheckboxPage';
-import { chipInputDemoEntry } from './chip-input-page/ChipInputPage';
-import { codeBlockDemoEntry } from './code-block-page/CodeBlockPage';
-import { copyToClipboardDemoEntry } from './copy-to-clipboard-page/CopyToClipboardPage';
-import { datePickerDemoEntry } from './date-picker-page/DatePickerPage';
-import { dateTimeRangeDemoEntry } from './date-time-range-page/DateTimeRangePage';
-import { dividerDemoEntry } from './divider-page/DividerPage';
-import { drawerDemoEntry } from './drawer-page/DrawerPage';
-import { dropdownMenuDemoEntry } from './dropdown-menu-page/DropdownMenuPage';
-import { emptyStateDemoEntry } from './empty-state-page/EmptyStatePage';
-import { fileUploadDemoEntry } from './file-upload-page/FileUploadPage';
-import { formInputsDemoEntry } from './form-inputs-page/FormInputsPage';
-import { inputOtpDemoEntry } from './input-otp-page/InputOtpPage';
-import { keyValueListDemoEntry } from './key-value-list-page/KeyValueListPage';
-import { modalDemoEntry } from './modal-page/ModalPage';
-import { pageHeadersDemoEntry } from './page-headers-page/PageHeadersPage';
-import { paginationDemoEntry } from './pagination-page/PaginationPage';
-import { popoverDemoEntry } from './popover-page/PopoverPage';
-import { progressBarDemoEntry } from './progress-bar-page/ProgressBarPage';
-import { qrCodeDemoEntry } from './qr-code-page/QRCodePage';
-import { radioDemoEntry } from './radio-page/RadioPage';
-import { rippleDemoEntry } from './ripple-page/RipplePage';
-import { scrollRevealDemoEntry } from './scroll-reveal-page/ScrollRevealPage';
-import { searchInputDemoEntry } from './search-input-page/SearchInputPage';
-import { selectDemoEntry } from './select-page/SelectPage';
-import { skeletonDemoEntry } from './skeleton-page/SkeletonPage';
-import { sliderDemoEntry } from './slider-page/SliderPage';
-import { speedDialDemoEntry } from './speed-dial-page/SpeedDialPage';
-import { statCardDemoEntry } from './stat-card-page/StatCardPage';
-import { switchDemoEntry } from './switch-page/SwitchPage';
-import { tabGroupDemoEntry } from './tab-group-page/TabGroupPage';
-import { tableDemoEntry } from './table-page/TablePage';
-import { timePickerDemoEntry } from './time-picker-page/TimePickerPage';
-import { timelineDemoEntry } from './timeline-page/TimelinePage';
-import { toastDemoEntry } from './toast-page/ToastPage';
-import { tooltipDemoEntry } from './tooltip-page/TooltipPage';
-import { walletControlsDemoEntry } from './wallet-controls-page/WalletControlsPage';
 
-export const DEMO_REGISTRY: Record<string, ComponentDemoEntry> = {
-  'accordion': accordionDemoEntry,
-  'action-stepper': actionStepperDemoEntry,
-  'alert': alertDemoEntry,
-  'autocomplete': autocompleteDemoEntry,
-  'avatar': avatarDemoEntry,
-  'badge': badgeDemoEntry,
-  'breadcrumb': breadcrumbDemoEntry,
-  'button-group': buttonGroupDemoEntry,
-  'card': cardDemoEntry,
-  'checkbox': checkboxDemoEntry,
-  'chip-input': chipInputDemoEntry,
-  'code-block': codeBlockDemoEntry,
-  'copy-to-clipboard': copyToClipboardDemoEntry,
-  'date-picker': datePickerDemoEntry,
-  'date-time-range': dateTimeRangeDemoEntry,
-  'divider': dividerDemoEntry,
-  'drawer': drawerDemoEntry,
-  'dropdown-menu': dropdownMenuDemoEntry,
-  'empty-state': emptyStateDemoEntry,
-  'file-upload': fileUploadDemoEntry,
-  'form-inputs': formInputsDemoEntry,
-  'input-otp': inputOtpDemoEntry,
-  'key-value-list': keyValueListDemoEntry,
-  'modal': modalDemoEntry,
-  'page-headers': pageHeadersDemoEntry,
-  'pagination': paginationDemoEntry,
-  'popover': popoverDemoEntry,
-  'progress-bar': progressBarDemoEntry,
-  'qr-code': qrCodeDemoEntry,
-  'radio': radioDemoEntry,
-  'ripple': rippleDemoEntry,
-  'scroll-reveal': scrollRevealDemoEntry,
-  'search-input': searchInputDemoEntry,
-  'select': selectDemoEntry,
-  'skeleton': skeletonDemoEntry,
-  'slider': sliderDemoEntry,
-  'speed-dial': speedDialDemoEntry,
-  'stat-card': statCardDemoEntry,
-  'switch': switchDemoEntry,
-  'tab-group': tabGroupDemoEntry,
-  'table': tableDemoEntry,
-  'time-picker': timePickerDemoEntry,
-  'timeline': timelineDemoEntry,
-  'toast': toastDemoEntry,
-  'tooltip': tooltipDemoEntry,
-  'wallet-controls': walletControlsDemoEntry,
+export type ComponentDemoLoader = () => Promise<ComponentDemoEntry>;
+
+export const DEMO_LOADERS: Record<string, ComponentDemoLoader> = {
+  'accordion': () => import('./accordion-page/AccordionPage').then((m) => m.accordionDemoEntry),
+  'action-stepper': () => import('./action-stepper-page/ActionStepperPage').then((m) => m.actionStepperDemoEntry),
+  'alert': () => import('./alert-page/AlertPage').then((m) => m.alertDemoEntry),
+  'autocomplete': () => import('./autocomplete-page/AutocompletePage').then((m) => m.autocompleteDemoEntry),
+  'avatar': () => import('./avatar-page/AvatarPage').then((m) => m.avatarDemoEntry),
+  'badge': () => import('./badge-page/BadgePage').then((m) => m.badgeDemoEntry),
+  'breadcrumb': () => import('./breadcrumb-page/BreadcrumbPage').then((m) => m.breadcrumbDemoEntry),
+  'button-group': () => import('./button-group-page/ButtonGroupPage').then((m) => m.buttonGroupDemoEntry),
+  'card': () => import('./card-page/CardPage').then((m) => m.cardDemoEntry),
+  'checkbox': () => import('./checkbox-page/CheckboxPage').then((m) => m.checkboxDemoEntry),
+  'chip-input': () => import('./chip-input-page/ChipInputPage').then((m) => m.chipInputDemoEntry),
+  'code-block': () => import('./code-block-page/CodeBlockPage').then((m) => m.codeBlockDemoEntry),
+  'command-palette': () => import('./command-palette-page/CommandPalettePage').then((m) => m.commandPaletteDemoEntry),
+  'copy-to-clipboard': () => import('./copy-to-clipboard-page/CopyToClipboardPage').then((m) => m.copyToClipboardDemoEntry),
+  'date-picker': () => import('./date-picker-page/DatePickerPage').then((m) => m.datePickerDemoEntry),
+  'date-time-range': () => import('./date-time-range-page/DateTimeRangePage').then((m) => m.dateTimeRangeDemoEntry),
+  'divider': () => import('./divider-page/DividerPage').then((m) => m.dividerDemoEntry),
+  'drawer': () => import('./drawer-page/DrawerPage').then((m) => m.drawerDemoEntry),
+  'dropdown-menu': () => import('./dropdown-menu-page/DropdownMenuPage').then((m) => m.dropdownMenuDemoEntry),
+  'empty-state': () => import('./empty-state-page/EmptyStatePage').then((m) => m.emptyStateDemoEntry),
+  'file-upload': () => import('./file-upload-page/FileUploadPage').then((m) => m.fileUploadDemoEntry),
+  'form-inputs': () => import('./form-inputs-page/FormInputsPage').then((m) => m.formInputsDemoEntry),
+  'input-otp': () => import('./input-otp-page/InputOtpPage').then((m) => m.inputOtpDemoEntry),
+  'kbd': () => import('./kbd-page/KbdPage').then((m) => m.kbdDemoEntry),
+  'key-value-list': () => import('./key-value-list-page/KeyValueListPage').then((m) => m.keyValueListDemoEntry),
+  'modal': () => import('./modal-page/ModalPage').then((m) => m.modalDemoEntry),
+  'page-headers': () => import('./page-headers-page/PageHeadersPage').then((m) => m.pageHeadersDemoEntry),
+  'pagination': () => import('./pagination-page/PaginationPage').then((m) => m.paginationDemoEntry),
+  'popover': () => import('./popover-page/PopoverPage').then((m) => m.popoverDemoEntry),
+  'progress-bar': () => import('./progress-bar-page/ProgressBarPage').then((m) => m.progressBarDemoEntry),
+  'qr-code': () => import('./qr-code-page/QRCodePage').then((m) => m.qrCodeDemoEntry),
+  'radio': () => import('./radio-page/RadioPage').then((m) => m.radioDemoEntry),
+  'ripple': () => import('./ripple-page/RipplePage').then((m) => m.rippleDemoEntry),
+  'scroll-reveal': () => import('./scroll-reveal-page/ScrollRevealPage').then((m) => m.scrollRevealDemoEntry),
+  'search-input': () => import('./search-input-page/SearchInputPage').then((m) => m.searchInputDemoEntry),
+  'select': () => import('./select-page/SelectPage').then((m) => m.selectDemoEntry),
+  'skeleton': () => import('./skeleton-page/SkeletonPage').then((m) => m.skeletonDemoEntry),
+  'slider': () => import('./slider-page/SliderPage').then((m) => m.sliderDemoEntry),
+  'speed-dial': () => import('./speed-dial-page/SpeedDialPage').then((m) => m.speedDialDemoEntry),
+  'stat-card': () => import('./stat-card-page/StatCardPage').then((m) => m.statCardDemoEntry),
+  'switch': () => import('./switch-page/SwitchPage').then((m) => m.switchDemoEntry),
+  'tab-group': () => import('./tab-group-page/TabGroupPage').then((m) => m.tabGroupDemoEntry),
+  'table': () => import('./table-page/TablePage').then((m) => m.tableDemoEntry),
+  'time-picker': () => import('./time-picker-page/TimePickerPage').then((m) => m.timePickerDemoEntry),
+  'timeline': () => import('./timeline-page/TimelinePage').then((m) => m.timelineDemoEntry),
+  'toast': () => import('./toast-page/ToastPage').then((m) => m.toastDemoEntry),
+  'tooltip': () => import('./tooltip-page/TooltipPage').then((m) => m.tooltipDemoEntry),
+  'wallet-controls': () => import('./wallet-controls-page/WalletControlsPage').then((m) => m.walletControlsDemoEntry),
 };

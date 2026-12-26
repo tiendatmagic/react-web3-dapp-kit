@@ -1,6 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import { lockBodyScroll } from '@/core/utils/scroll-lock.utils';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
 
@@ -21,9 +22,6 @@ const SIZE_CLASSES: Record<ModalSize, string> = {
   lg: 'max-w-lg',
   xl: 'max-w-2xl',
 };
-
-let openModalCount = 0;
-let prevBodyOverflow = '';
 
 export function Modal({
   open,
@@ -58,11 +56,7 @@ export function Modal({
   useEffect(() => {
     if (!open) return;
 
-    if (openModalCount === 0) {
-      prevBodyOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-    }
-    openModalCount += 1;
+    const releaseScroll = lockBodyScroll();
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape' && !e.defaultPrevented) {
@@ -72,10 +66,7 @@ export function Modal({
     document.addEventListener('keydown', handleKeyDown);
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
-      openModalCount = Math.max(0, openModalCount - 1);
-      if (openModalCount === 0) {
-        document.body.style.overflow = prevBodyOverflow;
-      }
+      releaseScroll();
     };
   }, [open, onClose]);
 

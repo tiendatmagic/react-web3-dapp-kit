@@ -333,6 +333,14 @@ const RAW_COMPONENT_CATALOG: readonly ComponentCatalogItem[] = [
     keywords: ['breadcrumb', 'path', 'navigation', 'duong dan'],
   },
   {
+    slug: 'command-palette',
+    route: '/components/command-palette',
+    title: 'Command Palette',
+    descKey: 'catalog.items.command_palette',
+    category: 'navigation',
+    keywords: ['command', 'palette', 'spotlight', 'search', 'shortcut', 'ctrl+k', 'lenh nhanh'],
+  },
+  {
     slug: 'copy-to-clipboard',
     route: '/components/copy-to-clipboard',
     title: 'Copy to Clipboard',
@@ -379,6 +387,14 @@ const RAW_COMPONENT_CATALOG: readonly ComponentCatalogItem[] = [
     descKey: 'catalog.items.divider',
     category: 'utility',
     keywords: ['divider', 'separator', 'line', 'phan cach'],
+  },
+  {
+    slug: 'kbd',
+    route: '/components/kbd',
+    title: 'Kbd (Keyboard Key)',
+    descKey: 'catalog.items.kbd',
+    category: 'utility',
+    keywords: ['kbd', 'keyboard', 'shortcut', 'hotkey', 'phim tat'],
   },
   {
     slug: 'page-headers',

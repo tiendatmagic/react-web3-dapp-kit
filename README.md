@@ -12,7 +12,8 @@ Reusable starter kit for building modern Web3 dApps with **React 19**, **Vite 6*
 - **Design System:** `Quicksand` font, `#0d9488` / `#0284c7` palette, 12px max radius, GPU-safe transition whitelist, instant Light/Dark mode switching.
 - **i18n (EN/VI):** Type-safe JSON dictionaries with `useI18n()`.
 - **Sidebar + Header Layout & Component Catalog:** Collapsible sidebar (**Home** & **Web3 Demo**), searchable/filterable UI Components library on `/`, and dedicated `/components/:slug` demo routes with a **Show Code** tab displaying usage demo code.
-- **52 Shared UI Components:** Imported cleanly from `@/shared/components` (including `CodeBlock`).
+- **56 Shared UI Components:** Imported cleanly from `@/shared/components` (including `CodeBlock`, `CommandPalette`, and `Kbd`).
+- **Command Palette (Ctrl+K / ⌘K):** Global quick search for pages, components, theme/language toggles, and wallet disconnect, with `G H` / `G W` navigation shortcuts.
 
 ## Project Structure
 
@@ -20,16 +21,16 @@ Reusable starter kit for building modern Web3 dApps with **React 19**, **Vite 6*
 src/
 ├── core/
 │   ├── config/      # app.config, chains.config, component-catalog.config, rpc-fallback, thirdweb.config, tokens.config
-│   ├── contexts/    # i18n, theme, toast, tx-modal providers
+│   ├── contexts/    # command-palette, i18n, theme, toast, tx-modal providers
 │   ├── hooks/       # useExecuteContractTx, useBnbUsdPrice
 │   ├── i18n/        # en.json, vi.json, i18n.types.ts
-│   └── utils/       # blockchain.utils, web3-error.utils
+│   └── utils/       # blockchain.utils, scroll-lock.utils, web3-error.utils
 ├── features/
 │   ├── home/        # UI Components catalog with search, category filter & ComponentPreview cards
 │   ├── web3-demo/   # Wallet dashboard, send native tx, sign message
-│   └── components/  # ComponentDetailPage, ComponentDocShell & pages/ (45 standalone demo pages with Show Code)
+│   └── components/  # ComponentDetailPage, ComponentDocShell & pages/ (48 standalone demo pages with Show Code)
 └── shared/
-    ├── components/  # 52 reusable UI & Web3 components (barrel index.ts)
+    ├── components/  # 56 reusable UI & Web3 components (barrel index.ts)
     └── layout/      # Collapsible Sidebar (with mobile drawer) & sticky glass Header
 ```
 
