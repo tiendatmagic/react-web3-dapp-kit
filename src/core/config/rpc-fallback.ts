@@ -1,4 +1,4 @@
-import { BSC_MAINNET_RPC_URLS, BSC_TESTNET_RPC_URLS } from '@/core/config/chains.config';
+import { RPC_URLS_BY_CHAIN } from '@/core/config/chains.config';
 
 const PER_RPC_TIMEOUT_MS = 4_500;
 const COOLDOWN_MS = 60_000;
@@ -59,21 +59,18 @@ function normalizeUrl(url: string): string {
   return url.replace(/\/+$/, '');
 }
 
-const MAINNET_PRIMARY = BSC_MAINNET_RPC_URLS[0] ? normalizeUrl(BSC_MAINNET_RPC_URLS[0]) : '';
-const TESTNET_PRIMARY = BSC_TESTNET_RPC_URLS[0] ? normalizeUrl(BSC_TESTNET_RPC_URLS[0]) : '';
-
-function matchFallbackPool(url: string): string[] | null {
-  const normalized = normalizeUrl(url);
-  if (MAINNET_PRIMARY && normalized === MAINNET_PRIMARY && BSC_MAINNET_RPC_URLS.length > 1) {
-    return BSC_MAINNET_RPC_URLS;
+const FALLBACK_POOLS = new Map<string, string[]>();
+for (const urls of Object.values(RPC_URLS_BY_CHAIN)) {
+  if (urls.length > 1 && urls[0]) {
+    FALLBACK_POOLS.set(normalizeUrl(urls[0]), urls);
   }
-  if (TESTNET_PRIMARY && normalized === TESTNET_PRIMARY && BSC_TESTNET_RPC_URLS.length > 1) {
-    return BSC_TESTNET_RPC_URLS;
-  }
-  return null;
 }
 
-export function installBscRpcFallback(): void {
+function matchFallbackPool(url: string): string[] | null {
+  return FALLBACK_POOLS.get(normalizeUrl(url)) ?? null;
+}
+
+export function installRpcFallback(): void {
   if (installed || typeof globalThis.fetch !== 'function') return;
   installed = true;
 
@@ -132,6 +129,8 @@ export function installBscRpcFallback(): void {
     }
 
     if (lastResponse) return lastResponse;
-    throw lastError ?? new Error('All configured BSC RPC endpoints failed.');
+    throw lastError ?? new Error('All configured RPC endpoints failed.');
   };
 }
+
+export const installBscRpcFallback = installRpcFallback;

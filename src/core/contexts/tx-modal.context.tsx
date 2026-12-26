@@ -12,9 +12,10 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { getChainLabel, isTestnetChain } from '@/core/config/chains.config';
+import { getChainLabel } from '@/core/config/chains.config';
 import { useI18n } from '@/core/contexts/i18n.context';
 import {
+  getChainColor,
   getExplorerName,
   getExplorerTxUrl,
   shortAddress,
@@ -69,7 +70,6 @@ export function TxModalProvider({ children }: { children: ReactNode }) {
 
   const explorerName = getExplorerName(modalData?.chainId);
   const explorerUrl = modalData ? getExplorerTxUrl(modalData.chainId, modalData.txHash) : '';
-  const testnet = isTestnetChain(modalData?.chainId);
 
   return (
     <TxModalContext.Provider value={{ showTxModal, updateTxStatus, closeTxModal }}>
@@ -134,7 +134,7 @@ export function TxModalProvider({ children }: { children: ReactNode }) {
                 <span className="inline-flex items-center gap-2 font-bold text-slate-800 dark:text-slate-200">
                   <span
                     className="h-2 w-2 rounded-full"
-                    style={{ backgroundColor: testnet ? '#e6a817' : '#10b981' }}
+                    style={{ backgroundColor: getChainColor(modalData.chainId) }}
                   />
                   {getChainLabel(modalData.chainId)}
                 </span>

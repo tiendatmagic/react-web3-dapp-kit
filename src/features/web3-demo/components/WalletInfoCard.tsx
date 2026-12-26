@@ -10,9 +10,10 @@ import {
 import {
   DEFAULT_CHAIN,
   SUPPORTED_CHAINS,
+  bscChain,
+  bscTestnetChain,
   getChainLabel,
   getConfiguredChain,
-  isTestnetChain,
 } from '@/core/config/chains.config';
 import { thirdwebClient } from '@/core/config/thirdweb.config';
 import { useI18n } from '@/core/contexts/i18n.context';
@@ -20,6 +21,7 @@ import { useToast } from '@/core/contexts/toast.context';
 import { useBnbUsdPrice } from '@/core/hooks/useBnbUsdPrice';
 import {
   formatBalance,
+  getChainColor,
   getExplorerAddressUrl,
   getExplorerName,
   shortAddress,
@@ -58,11 +60,13 @@ export function WalletInfoCard() {
 
   if (!account) return null;
 
+  const isBscChain = configuredChain.id === bscChain.id || configuredChain.id === bscTestnetChain.id;
   const explorerUrl = getExplorerAddressUrl(configuredChain.id, account.address);
   const explorerName = getExplorerName(configuredChain.id);
+  const nativeSymbol = balance?.symbol ?? configuredChain.nativeCurrency?.symbol ?? 'ETH';
   const balanceNumber = balance ? Number(balance.displayValue) : 0;
   const usdValue =
-    priceUsd !== null && Number.isFinite(balanceNumber)
+    isBscChain && priceUsd !== null && Number.isFinite(balanceNumber)
       ? (balanceNumber * priceUsd).toLocaleString('en-US', {
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
@@ -91,7 +95,7 @@ export function WalletInfoCard() {
             <Skeleton className="mt-1 h-9 w-44 rounded-lg" />
           ) : (
             <div className="text-3xl font-black tabular-nums text-primary">
-              {formatBalance(balance?.displayValue, 6)} {balance?.symbol ?? 'BNB'}
+              {formatBalance(balance?.displayValue, 6)} {nativeSymbol}
             </div>
           )}
           {usdValue && !isBalanceLoading && (
@@ -133,7 +137,7 @@ export function WalletInfoCard() {
               <span
                 className="h-2.5 w-2.5 shrink-0 rounded-full"
                 style={{
-                  backgroundColor: isTestnetChain(activeChain?.id) ? '#e6a817' : '#10b981',
+                  backgroundColor: getChainColor(activeChain?.id),
                 }}
               />
               <span className="truncate text-sm font-extrabold text-slate-800 dark:text-slate-100">
@@ -156,7 +160,6 @@ export function WalletInfoCard() {
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
           {SUPPORTED_CHAINS.map((chain) => {
             const active = chain.id === activeChain?.id;
-            const testnet = isTestnetChain(chain.id);
             return (
               <Button
                 key={chain.id}
@@ -168,7 +171,7 @@ export function WalletInfoCard() {
               >
                 <span
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: testnet ? '#e6a817' : '#10b981' }}
+                  style={{ backgroundColor: getChainColor(chain.id) }}
                 />
                 <span className="truncate">{getChainLabel(chain.id)}</span>
               </Button>

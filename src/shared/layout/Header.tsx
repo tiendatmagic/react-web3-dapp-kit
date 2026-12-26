@@ -1,13 +1,14 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Home, LayoutGrid, Menu, Moon, Sun, Wallet, X } from 'lucide-react';
+import { Check, Home, LayoutGrid, Menu, Moon, Sun, Wallet, X } from 'lucide-react';
 import { useActiveWalletChain, useSwitchActiveWalletChain } from 'thirdweb/react';
 import { APP_CONFIG } from '@/core/config/app.config';
-import { SUPPORTED_CHAINS, getChainLabel, isTestnetChain } from '@/core/config/chains.config';
+import { SUPPORTED_CHAINS, getChainLabel } from '@/core/config/chains.config';
 import { useI18n } from '@/core/contexts/i18n.context';
 import { useTheme } from '@/core/contexts/theme.context';
 import { useToast } from '@/core/contexts/toast.context';
 import { SUPPORTED_LANGUAGES } from '@/core/i18n/i18n.types';
+import { getChainColor } from '@/core/utils/blockchain.utils';
 import { formatWeb3Error } from '@/core/utils/web3-error.utils';
 import { Button } from '@/shared/components/Button';
 import { ConnectWalletButton } from '@/shared/components/ConnectWalletButton';
@@ -254,31 +255,42 @@ export function Header({ currentRoute, onNavigate }: HeaderProps) {
 
               <div className="shrink-0 space-y-2.5 border-t border-slate-200/60 p-4 md:hidden dark:border-slate-800/60">
                 {activeChain && (
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {SUPPORTED_CHAINS.map((chain) => {
-                      const active = chain.id === activeChain.id;
-                      const testnet = isTestnetChain(chain.id);
-                      return (
-                        <button
-                          key={chain.id}
-                          type="button"
-                          disabled={switchingChainId !== null}
-                          onClick={() => void handleSelectChain(chain.id)}
-                          aria-label={getChainLabel(chain.id)}
-                          className={`flex items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-xs font-bold whitespace-nowrap select-none transition-[background-color,opacity] duration-150 ${
-                            active
-                              ? 'border-primary/40 bg-primary/[0.08] text-primary dark:bg-primary/[0.15]'
-                              : 'border-slate-200/60 text-slate-600 hover:bg-slate-100/80 dark:border-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800/60'
-                          }`}
-                        >
-                          <span
-                            className="h-2 w-2 shrink-0 rounded-full"
-                            style={{ backgroundColor: testnet ? '#e6a817' : '#10b981' }}
-                          />
-                          <span>{testnet ? 'Testnet' : 'Mainnet'}</span>
-                        </button>
-                      );
-                    })}
+                  <div className="space-y-1.5">
+                    <p className="form-label px-1">{t('wallet.select_network')}</p>
+                    <div className="custom-scrollbar max-h-44 space-y-1 overflow-y-auto pr-0.5">
+                      {SUPPORTED_CHAINS.map((chain) => {
+                        const active = chain.id === activeChain.id;
+                        return (
+                          <button
+                            key={chain.id}
+                            type="button"
+                            disabled={switchingChainId !== null}
+                            onClick={() => void handleSelectChain(chain.id)}
+                            aria-label={getChainLabel(chain.id)}
+                            className={`flex w-full items-center justify-between gap-2 rounded-xl border px-2.5 py-2 text-xs font-bold whitespace-nowrap select-none transition-[background-color,opacity] duration-150 ${
+                              active
+                                ? 'border-primary/40 bg-primary/[0.08] text-primary dark:bg-primary/[0.15]'
+                                : 'border-slate-200/60 text-slate-600 hover:bg-slate-100/80 dark:border-slate-800/60 dark:text-slate-300 dark:hover:bg-slate-800/60'
+                            }`}
+                          >
+                            <span className="flex min-w-0 items-center gap-2">
+                              <span
+                                className="h-2.5 w-2.5 shrink-0 rounded-full"
+                                style={{ backgroundColor: getChainColor(chain.id) }}
+                              />
+                              <span className="truncate">{getChainLabel(chain.id)}</span>
+                            </span>
+                            {active ? (
+                              <Check className="h-3.5 w-3.5 shrink-0 text-primary" strokeWidth={3} />
+                            ) : (
+                              <span className="shrink-0 font-mono text-[10px] text-slate-400">
+                                {chain.id}
+                              </span>
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                 )}
 
