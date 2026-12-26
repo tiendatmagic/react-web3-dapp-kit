@@ -179,6 +179,10 @@ export function Autocomplete({
           role="combobox"
           aria-expanded={shouldShow}
           aria-autocomplete="list"
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
           value={value}
           disabled={disabled}
           placeholder={placeholder ?? t('common.search')}

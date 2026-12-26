@@ -210,6 +210,10 @@ export function ChipInput({
             ref={inputRef}
             id={id}
             type="text"
+            autoComplete="off"
+            autoCorrect="off"
+            autoCapitalize="off"
+            spellCheck={false}
             value={draft}
             disabled={disabled}
             placeholder={value.length === 0 ? (placeholder ?? t('chips.placeholder')) : ''}

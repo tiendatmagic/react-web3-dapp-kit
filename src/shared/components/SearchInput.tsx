@@ -84,6 +84,8 @@ export function SearchInput({
         <input
           id={id}
           type="search"
+          autoComplete="off"
+          spellCheck={false}
           value={value}
           disabled={disabled}
           placeholder={placeholder ?? t('common.search')}

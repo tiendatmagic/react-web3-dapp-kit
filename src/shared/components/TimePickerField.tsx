@@ -209,6 +209,7 @@ export function TimePickerField({
           type="text"
           inputMode="numeric"
           maxLength={2}
+          autoComplete="off"
           disabled={disabled}
           aria-label={t('date.hours_label')}
           value={hourDraft}
@@ -234,6 +235,7 @@ export function TimePickerField({
           type="text"
           inputMode="numeric"
           maxLength={2}
+          autoComplete="off"
           disabled={disabled}
           aria-label={t('date.minutes_label')}
           value={minuteDraft}

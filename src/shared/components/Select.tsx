@@ -223,6 +223,8 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
                 <input
                   ref={searchRef}
                   type="text"
+                  autoComplete="off"
+                  spellCheck={false}
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t('common.search')}

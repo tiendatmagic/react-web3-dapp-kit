@@ -348,16 +348,23 @@ function renderArtwork(slug: string) {
       );
     case 'code-block':
       return (
-        <div className="relative w-44 overflow-hidden rounded-xl border border-slate-700/60 bg-slate-900 p-2.5 font-mono text-[9px] leading-relaxed shadow-sm">
+        <div className="relative w-44 overflow-hidden rounded-xl border border-slate-200/80 bg-white p-2.5 font-mono text-[9px] leading-relaxed shadow-sm dark:border-slate-700/60 dark:bg-slate-900">
           <div className="mb-1.5 flex gap-1">
             <span className="h-1.5 w-1.5 rounded-full bg-rose-400" />
             <span className="h-1.5 w-1.5 rounded-full bg-amber-400" />
             <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
           </div>
-          <div className="text-violet-400">
-            const <span className="text-sky-300">demo</span> = <span className="text-emerald-400">'ok'</span>;
+          <div className="text-slate-700 dark:text-slate-200">
+            <span className="tok-keyword">const</span>{' '}
+            <span className="tok-attr">demo</span>{' '}
+            <span className="tok-punct">=</span>{' '}
+            <span className="tok-string">&apos;ok&apos;</span>;
           </div>
-          <div className="text-slate-400">&lt;<span className="text-rose-400">Button</span> /&gt;</div>
+          <div className="text-slate-500 dark:text-slate-400">
+            <span className="tok-punct">&lt;</span>
+            <span className="tok-tag">Button</span>{' '}
+            <span className="tok-punct">/&gt;</span>
+          </div>
         </div>
       );
     case 'empty-state':
