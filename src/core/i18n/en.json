@@ -262,7 +262,25 @@
       "divider": "Horizontal hairline separator with optional centered text or dashed line.",
       "page_headers": "Hero banner, PageHeader, and SectionHeader layout building blocks.",
       "ripple": "Touch-responsive ink ripple effect wrapping cards or interactive controls.",
-      "scroll_reveal": "Intersection-based reveal animation paired with CountUpNumber counters."
+      "scroll_reveal": "Intersection-based reveal animation paired with CountUpNumber counters.",
+      "speed_dial": "Expandable floating action button (FAB) in 4 directions."
     }
+  },
+  "speed_dial": {
+    "directions_title": "Expansion Directions (Inline)",
+    "directions_desc": "Click any \"+\" trigger below to fan out quick actions with staggered spring motion and floating labels.",
+    "dir_up": "Expand Up",
+    "dir_right": "Expand Right",
+    "dir_left": "Expand Left",
+    "fixed_title": "Fixed Corner Mode (Mobile FAB)",
+    "fixed_desc": "Toggle below to preview a real fixed FAB anchored at the bottom-right corner with a dimmed backdrop.",
+    "fixed_toggle": "Show fixed FAB",
+    "action_send": "Send Token",
+    "action_swap": "Swap",
+    "action_scan": "Scan QR",
+    "action_copy": "Copy Address",
+    "last_action": "Last action",
+    "clicked_toast": "Triggered action",
+    "quick_actions_aria": "Quick actions"
   }
 }

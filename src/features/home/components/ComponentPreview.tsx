@@ -569,6 +569,16 @@ function renderArtwork(slug: string) {
           ))}
         </div>
       );
+    case 'speed-dial':
+      return (
+        <div className="relative flex flex-col items-center gap-1.5">
+          <span className="h-5 w-5 rounded-full border border-slate-200/80 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900" />
+          <span className="h-6 w-6 rounded-full border border-slate-200/80 bg-white shadow-xs dark:border-slate-700 dark:bg-slate-900" />
+          <span className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] text-sm font-black text-white shadow-md">
+            +
+          </span>
+        </div>
+      );
     case 'tab-group':
       return (
         <div className="relative flex items-center gap-1 rounded-xl border border-slate-200/80 bg-slate-100 p-1 shadow-xs dark:border-slate-700 dark:bg-slate-900">

@@ -1001,3 +1001,153 @@ html.dark .hero-grid-pattern {
 .tok-punct {
   @apply text-slate-400 dark:text-slate-500;
 }
+
+.sd-backdrop {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 180ms cubic-bezier(0.4, 0, 1, 1),
+    visibility 0s linear 180ms;
+}
+
+.sd-backdrop.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition:
+    opacity 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0s;
+}
+
+.sd-menu {
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s linear var(--sd-menu-hide-delay, 260ms);
+}
+
+.sd-root.is-open .sd-menu {
+  visibility: visible;
+  pointer-events: auto;
+  transition: visibility 0s linear 0s;
+}
+
+.sd-item {
+  opacity: 0;
+  transform: translate3d(var(--sd-x, 0px), var(--sd-y, 14px), 0) scale(0.72);
+  will-change: transform, opacity;
+  transition:
+    transform 160ms cubic-bezier(0.4, 0, 1, 1) var(--sd-close-delay, 0ms),
+    opacity 130ms ease-in var(--sd-close-delay, 0ms);
+}
+
+.sd-root.is-open .sd-item {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 240ms cubic-bezier(0.34, 1.25, 0.64, 1) var(--sd-open-delay, 0ms),
+    opacity 170ms cubic-bezier(0.22, 1, 0.36, 1) var(--sd-open-delay, 0ms);
+}
+
+.sd-action-surface {
+  transform: translateZ(0) scale(1);
+  transition: transform 140ms cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.sd-action-btn:hover:not(:disabled) .sd-action-surface {
+  transform: translateZ(0) scale(1.08);
+}
+
+.sd-action-btn:active:not(:disabled) .sd-action-surface {
+  transform: translateZ(0) scale(0.92);
+}
+
+.sd-label-v {
+  opacity: 0;
+  transform: translate3d(8px, -50%, 0);
+  transition:
+    transform 120ms cubic-bezier(0.4, 0, 1, 1) 0ms,
+    opacity 100ms ease-in 0ms;
+}
+
+.sd-root.is-open .sd-label-v {
+  opacity: 1;
+  transform: translate3d(0, -50%, 0);
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--sd-open-delay, 0ms) + 35ms),
+    opacity 160ms ease-out calc(var(--sd-open-delay, 0ms) + 35ms);
+}
+
+.sd-label-h {
+  opacity: 0;
+  transform: translate3d(-50%, 6px, 0) scale(0.95);
+  transition:
+    transform 150ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 130ms ease-in;
+}
+
+.sd-item:hover .sd-label-h,
+.sd-item:focus-within .sd-label-h {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0) scale(1);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease-out;
+}
+
+.sd-trigger-surface {
+  transform: translateZ(0) scale(1);
+  transition: transform 180ms cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.sd-trigger:hover:not(:disabled) .sd-trigger-surface {
+  transform: translateZ(0) scale(1.05);
+}
+
+.sd-trigger:active:not(:disabled) .sd-trigger-surface {
+  transform: translateZ(0) scale(0.92);
+}
+
+.sd-trigger-halo {
+  opacity: 0;
+  transform: translateZ(0) scale(0.85);
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease-out;
+}
+
+.sd-root.is-open .sd-trigger-halo {
+  opacity: 1;
+  transform: translateZ(0) scale(1.16);
+}
+
+.sd-trigger-icon {
+  transform: translateZ(0) rotate(0deg);
+  transition: transform 240ms cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+
+.sd-root.is-open .sd-trigger-icon.is-morph {
+  transform: translateZ(0) rotate(45deg);
+}
+
+.sd-icon-layer {
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.25, 0.64, 1),
+    opacity 160ms ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sd-backdrop,
+  .sd-menu,
+  .sd-item,
+  .sd-action-surface,
+  .sd-label-v,
+  .sd-label-h,
+  .sd-trigger-surface,
+  .sd-trigger-halo,
+  .sd-trigger-icon,
+  .sd-icon-layer {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+}

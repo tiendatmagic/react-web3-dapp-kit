@@ -35,6 +35,7 @@ import { searchInputDemoEntry } from './search-input-page/SearchInputPage';
 import { selectDemoEntry } from './select-page/SelectPage';
 import { skeletonDemoEntry } from './skeleton-page/SkeletonPage';
 import { sliderDemoEntry } from './slider-page/SliderPage';
+import { speedDialDemoEntry } from './speed-dial-page/SpeedDialPage';
 import { statCardDemoEntry } from './stat-card-page/StatCardPage';
 import { switchDemoEntry } from './switch-page/SwitchPage';
 import { tabGroupDemoEntry } from './tab-group-page/TabGroupPage';
@@ -82,6 +83,7 @@ export const DEMO_REGISTRY: Record<string, ComponentDemoEntry> = {
   'select': selectDemoEntry,
   'skeleton': skeletonDemoEntry,
   'slider': sliderDemoEntry,
+  'speed-dial': speedDialDemoEntry,
   'stat-card': statCardDemoEntry,
   'switch': switchDemoEntry,
   'tab-group': tabGroupDemoEntry,

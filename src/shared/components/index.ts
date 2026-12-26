@@ -138,6 +138,14 @@ export {
   type SliderProps,
   type SliderRangeValue,
 } from './Slider';
+export {
+  SpeedDial,
+  type SpeedDialAction,
+  type SpeedDialActionVariant,
+  type SpeedDialDirection,
+  type SpeedDialPosition,
+  type SpeedDialProps,
+} from './SpeedDial';
 export { StatCard, type StatCardProps } from './StatCard';
 export { Switch, type SwitchProps } from './Switch';
 export { TabGroup, type TabGroupProps, type TabOption } from './TabGroup';

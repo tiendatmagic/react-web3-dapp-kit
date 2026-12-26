@@ -349,6 +349,14 @@ const RAW_COMPONENT_CATALOG: readonly ComponentCatalogItem[] = [
     keywords: ['pagination', 'page', 'pager', 'paging', 'phan trang'],
   },
   {
+    slug: 'speed-dial',
+    route: '/components/speed-dial',
+    title: 'FAB / Speed Dial',
+    descKey: 'catalog.items.speed_dial',
+    category: 'navigation',
+    keywords: ['fab', 'speed dial', 'floating', 'action', 'mobile', 'nut noi'],
+  },
+  {
     slug: 'tab-group',
     route: '/components/tab-group',
     title: 'Tab Group',

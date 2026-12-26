@@ -262,7 +262,25 @@
       "divider": "Đường phân cách mảnh có thể kèm nhãn giữa hoặc nét đứt.",
       "page_headers": "Hero banner, PageHeader và SectionHeader chuẩn cho từng trang.",
       "ripple": "Hiệu ứng gợn sóng khi nhấn chuột hoặc chạm lên thẻ và nút.",
-      "scroll_reveal": "Hiệu ứng hiện dần khi cuộn kết hợp bộ đếm số CountUpNumber."
+      "scroll_reveal": "Hiệu ứng hiện dần khi cuộn kết hợp bộ đếm số CountUpNumber.",
+      "speed_dial": "Nút nổi FAB mở rộng nhanh thao tác phụ theo 4 hướng."
     }
+  },
+  "speed_dial": {
+    "directions_title": "Hướng mở rộng (Inline)",
+    "directions_desc": "Bấm vào từng nút \"+\" bên dưới để mở dải hành động nhanh với hiệu ứng bung tầng và nhãn nổi.",
+    "dir_up": "Mở lên trên",
+    "dir_right": "Mở sang phải",
+    "dir_left": "Mở sang trái",
+    "fixed_title": "Chế độ Fixed góc phải dưới (Mobile FAB)",
+    "fixed_desc": "Bật công tắc bên dưới để hiện nút FAB nổi thật ở góc dưới bên phải màn hình kèm backdrop mờ.",
+    "fixed_toggle": "Hiện FAB cố định",
+    "action_send": "Gửi token",
+    "action_swap": "Hoán đổi",
+    "action_scan": "Quét QR",
+    "action_copy": "Sao chép ví",
+    "last_action": "Thao tác vừa bấm",
+    "clicked_toast": "Đã chọn hành động",
+    "quick_actions_aria": "Thao tác nhanh"
   }
 }
