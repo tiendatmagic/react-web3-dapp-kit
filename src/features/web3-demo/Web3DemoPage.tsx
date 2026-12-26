@@ -8,13 +8,12 @@ import {
   EmptyState,
   PageHeader,
 } from '@/shared/components';
-import type { AppRoute } from '@/shared/layout/Header';
 import { SendTransactionCard } from './components/SendTransactionCard';
 import { SignMessageCard } from './components/SignMessageCard';
 import { WalletInfoCard } from './components/WalletInfoCard';
 
 interface Web3DemoPageProps {
-  onNavigate: (route: AppRoute) => void;
+  onNavigate: (path: string) => void;
 }
 
 export function Web3DemoPage({ onNavigate }: Web3DemoPageProps) {
@@ -25,7 +24,7 @@ export function Web3DemoPage({ onNavigate }: Web3DemoPageProps) {
     <div className="space-y-6">
       <Breadcrumb
         items={[{ label: t('nav.web3_demo') }]}
-        onHomeClick={() => onNavigate('home')}
+        onHomeClick={() => onNavigate('/')}
       />
 
       <PageHeader

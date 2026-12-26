@@ -20,6 +20,16 @@
   --radius-4xl: 12px;
 
   --animate-popover-in: popoverIn 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-popover-in-top: popoverInTop 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-popover-in-left: popoverInLeft 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-popover-in-right: popoverInRight 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-otp-caret: otp-caret-blink 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  --animate-otp-char-in: otp-char-in 420ms cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
+  --animate-otp-shake: otp-shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  --animate-otp-success-wave: otp-success-wave 640ms cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --animate-progress-striped: progress-stripe-move 1s linear infinite;
+  --animate-progress-indeterminate: progress-indeterminate 1.8s
+    cubic-bezier(0.65, 0.815, 0.735, 0.395) infinite;
   --animate-modal-in: modalZoomIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   --animate-modal-out: modalZoomOut 150ms cubic-bezier(0.4, 0, 1, 1) forwards;
   --animate-modal-backdrop-in: modalBackdropFadeIn 200ms
@@ -47,11 +57,155 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
 @keyframes popoverIn {
   from {
     opacity: 0;
-    transform: translateY(-4px) scale(0.98);
+    translate: 0 -6px;
+    scale: 0.95;
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes popoverInTop {
+  from {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.95;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes popoverInLeft {
+  from {
+    opacity: 0;
+    translate: 6px 0;
+    scale: 0.95;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes popoverInRight {
+  from {
+    opacity: 0;
+    translate: -6px 0;
+    scale: 0.95;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+}
+
+@keyframes otp-caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  50% {
+    opacity: 0;
+    transform: scaleY(0.85);
+  }
+}
+
+@keyframes otp-char-in {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.72, 0.72);
+    filter: blur(2px);
+  }
+  32% {
+    opacity: 1;
+    transform: translateY(-4.5px) scale(0.94, 1.12);
+    filter: blur(0);
+  }
+  56% {
+    transform: translateY(1.8px) scale(1.07, 0.92);
+  }
+  76% {
+    transform: translateY(-1px) scale(0.985, 1.025);
+  }
+  90% {
+    transform: translateY(0.3px) scale(1.01, 0.99);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1, 1);
+    filter: blur(0);
+  }
+}
+
+@keyframes otp-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  16% {
+    transform: translateX(-6px);
+  }
+  33% {
+    transform: translateX(5px);
+  }
+  50% {
+    transform: translateX(-4px);
+  }
+  67% {
+    transform: translateX(3px);
+  }
+  84% {
+    transform: translateX(-1.5px);
+  }
+}
+
+@keyframes otp-success-wave {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  24% {
+    transform: translateY(-9px) scale(0.95, 1.09);
+  }
+  50% {
+    transform: translateY(3.5px) scale(1.07, 0.92);
+  }
+  72% {
+    transform: translateY(-2.5px) scale(0.98, 1.035);
+  }
+  88% {
+    transform: translateY(0.8px) scale(1.01, 0.99);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes progress-stripe-move {
+  0% {
+    background-position: 1rem 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@keyframes progress-indeterminate {
+  0% {
+    transform: translateX(-100%) scaleX(0.2);
+  }
+  50% {
+    transform: translateX(0%) scaleX(0.65);
+  }
+  100% {
+    transform: translateX(100%) scaleX(0.2);
   }
 }
 
@@ -213,6 +367,119 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
   }
 }
 
+@keyframes drawerLeftIn {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes drawerLeftOut {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes drawerBottomIn {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawerBottomOut {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes rippleExpand {
+  from {
+    transform: scale(0);
+    opacity: var(--ripple-opacity, 0.35);
+  }
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.app-ripple-element {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background-color: currentColor;
+  transform: scale(0);
+  animation: rippleExpand var(--ripple-duration, 600ms) cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  will-change: transform, opacity;
+}
+
+@utility otp-caret-blink {
+  animation: var(--animate-otp-caret);
+}
+
+@utility otp-char-in {
+  animation: var(--animate-otp-char-in);
+  transform-origin: center 70%;
+  will-change: transform, opacity;
+}
+
+@utility otp-shake {
+  animation: var(--animate-otp-shake);
+  will-change: transform;
+}
+
+@utility otp-success-wave {
+  animation: var(--animate-otp-success-wave);
+  will-change: transform;
+}
+
+@utility progress-striped {
+  background-image: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.22) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.22) 50%,
+    rgba(255, 255, 255, 0.22) 75%,
+    transparent 75%,
+    transparent
+  );
+  background-size: 1rem 1rem;
+}
+
+@utility progress-striped-animated {
+  animation: var(--animate-progress-striped);
+}
+
+@utility progress-fill-indeterminate {
+  animation: var(--animate-progress-indeterminate);
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-ripple-element {
+    display: none;
+  }
+  .otp-char-in,
+  .otp-shake,
+  .otp-success-wave,
+  .progress-striped-animated,
+  .progress-fill-indeterminate {
+    animation: none !important;
+  }
+}
+
 @layer base {
   html {
     @apply bg-slate-50 max-w-[100vw];
@@ -239,6 +506,15 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
   button:disabled,
   [role="button"][aria-disabled="true"] {
     @apply cursor-not-allowed;
+  }
+
+  input[type="search"]::-webkit-search-decoration,
+  input[type="search"]::-webkit-search-cancel-button,
+  input[type="search"]::-webkit-search-results-button,
+  input[type="search"]::-webkit-search-results-decoration {
+    -webkit-appearance: none;
+    appearance: none;
+    display: none;
   }
 }
 
@@ -653,4 +929,44 @@ html.dark .hero-grid-pattern {
   background-image:
     linear-gradient(to right, rgb(45 212 191 / 0.045) 1px, transparent 1px),
     linear-gradient(to bottom, rgb(56 189 248 / 0.04) 1px, transparent 1px);
+}
+
+.tok-keyword {
+  @apply font-semibold text-violet-600 dark:text-violet-400;
+}
+
+.tok-string {
+  @apply text-emerald-700 dark:text-emerald-400;
+}
+
+.tok-comment {
+  @apply italic text-slate-400 dark:text-slate-500;
+}
+
+.tok-number {
+  @apply text-amber-700 dark:text-amber-400;
+}
+
+.tok-function {
+  @apply text-blue-600 dark:text-sky-400;
+}
+
+.tok-decorator {
+  @apply font-medium text-pink-600 dark:text-pink-400;
+}
+
+.tok-tag {
+  @apply font-semibold text-rose-600 dark:text-rose-400;
+}
+
+.tok-attr {
+  @apply text-sky-700 dark:text-cyan-300;
+}
+
+.tok-type {
+  @apply text-teal-700 dark:text-teal-300;
+}
+
+.tok-punct {
+  @apply text-slate-400 dark:text-slate-500;
 }

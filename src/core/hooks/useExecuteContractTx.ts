@@ -162,7 +162,6 @@ export function useExecuteContractTx() {
             }
           })
           .catch((waitErr: unknown) => {
-            // Lỗi RPC/timeout khi chờ confirm KHÔNG đồng nghĩa giao dịch fail on-chain
             console.warn('[useExecuteContractTx] Background waitForReceipt error:', waitErr);
             updateToast(toastId, {
               type: 'warning',

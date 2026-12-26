@@ -110,7 +110,7 @@ export function DateTimeRange({
   label,
   placeholder,
   showTime = false,
-  showPresets = true,
+  showPresets = false,
   clearable = true,
   disabled = false,
   minDate,
@@ -159,9 +159,10 @@ export function DateTimeRange({
   );
   const presets = useMemo(
     () => [
-      { id: '7d', label: t('date.preset_7d'), days: 7 },
-      { id: '30d', label: t('date.preset_30d'), days: 30 },
-      { id: '90d', label: t('date.preset_90d'), days: 90 },
+      { id: 'today' as const, label: t('date.today') },
+      { id: 'yesterday' as const, label: t('date.yesterday') },
+      { id: 'last_7_days' as const, label: t('date.last_7_days') },
+      { id: 'last_30_days' as const, label: t('date.last_30_days') },
     ],
     [t],
   );
@@ -189,15 +190,28 @@ export function DateTimeRange({
     const rect = triggerRef.current.getBoundingClientRect();
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const width = Math.min(340, vw - 16);
-    const estHeight = 460;
-    const openTop = vh - rect.bottom < estHeight && rect.top > vh - rect.bottom;
+    const width = Math.min(showTime ? 344 : 320, vw - 16);
+    const gap = 6;
+    const spaceBelow = vh - rect.bottom - gap - 12;
+    const spaceAbove = rect.top - gap - 12;
+    const estHeight = showTime
+      ? showPresets
+        ? 460
+        : 420
+      : showPresets
+        ? 390
+        : 350;
+    const openTop = spaceBelow < estHeight && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(220, openTop ? spaceAbove : spaceBelow);
     setPopoverStyle({
       position: 'fixed',
       zIndex: 85,
       width: `${width}px`,
+      maxWidth: 'calc(100vw - 16px)',
+      maxHeight: `${maxHeight}px`,
+      overflowY: 'auto',
       left: `${Math.max(8, Math.min(rect.left, vw - width - 8))}px`,
-      ...(openTop ? { bottom: `${vh - rect.top + 6}px` } : { top: `${rect.bottom + 6}px` }),
+      ...(openTop ? { bottom: `${vh - rect.top + gap}px` } : { top: `${rect.bottom + gap}px` }),
     });
   }
 
@@ -229,17 +243,23 @@ export function DateTimeRange({
         triggerRef.current?.focus();
       }
     }
+    function handleScroll(e: Event) {
+      if (e.target instanceof Node && popoverRef.current?.contains(e.target)) {
+        return;
+      }
+      updatePosition();
+    }
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleKey, true);
     window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('scroll', handleScroll, true);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKey, true);
       window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [open]);
+  }, [open, showTime, showPresets]);
 
   function isDateDisabled(d: Date): boolean {
     const tDay = startOfDay(d);
@@ -279,15 +299,24 @@ export function DateTimeRange({
     }
   }
 
-  function handlePreset(id: string, days: number) {
-    let start = new Date();
-    start.setHours(0, 0, 0, 0);
+  function handlePreset(id: 'today' | 'yesterday' | 'last_7_days' | 'last_30_days') {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    let start = new Date(today);
+    let end = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 0, 0);
+
+    if (id === 'yesterday') {
+      start.setDate(today.getDate() - 1);
+      end = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 23, 59, 0, 0);
+    } else if (id === 'last_7_days') {
+      start.setDate(today.getDate() - 6);
+    } else if (id === 'last_30_days') {
+      start.setDate(today.getDate() - 29);
+    }
+
     if (minDate && startOfDay(start) < startOfDay(minDate)) {
       start = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate());
     }
-    let end = new Date(start);
-    end.setDate(start.getDate() + days);
-    end.setHours(23, 59, 0, 0);
     if (maxDate && startOfDay(end) > startOfDay(maxDate)) {
       end = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), 23, 59, 0, 0);
     }
@@ -405,17 +434,17 @@ export function DateTimeRange({
           <div
             ref={popoverRef}
             style={popoverStyle}
-            className="glass-popover animate-popover-in flex flex-col gap-3.5 rounded-xl p-4 select-none"
+            className="glass-popover animate-popover-in custom-scrollbar flex flex-col gap-3.5 overscroll-contain rounded-xl p-4 select-none"
           >
             {showPresets && (
-              <div className="grid grid-cols-3 gap-2 border-b border-slate-100 pb-3 dark:border-slate-800/60">
+              <div className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-3 dark:border-slate-800/60">
                 {presets.map((p) => {
                   const active = activePreset === p.id;
                   return (
                     <button
                       key={p.id}
                       type="button"
-                      onClick={() => handlePreset(p.id, p.days)}
+                      onClick={() => handlePreset(p.id)}
                       className={`cursor-pointer rounded-xl border px-2 py-1.5 text-center text-xs transition-[transform,scale,background-color,box-shadow] duration-150 ${
                         active
                           ? 'border-transparent bg-primary font-bold text-white shadow-sm shadow-primary/20'

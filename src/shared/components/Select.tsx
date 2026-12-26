@@ -137,15 +137,20 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
       updatePosition();
     }
 
+    function handleScroll(e: Event) {
+      if (e.target instanceof Node && menuRef.current?.contains(e.target)) return;
+      updatePosition();
+    }
+
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleKey, true);
     window.addEventListener('resize', handleReposition);
-    window.addEventListener('scroll', handleReposition, true);
+    window.addEventListener('scroll', handleScroll, true);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKey, true);
       window.removeEventListener('resize', handleReposition);
-      window.removeEventListener('scroll', handleReposition, true);
+      window.removeEventListener('scroll', handleScroll, true);
     };
   }, [open, showSearch]);
 
@@ -236,7 +241,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
               </div>
             )}
 
-            <div className="custom-scrollbar flex-1 space-y-0.5 overflow-y-auto select-none">
+            <div className="custom-scrollbar flex-1 space-y-0.5 overscroll-contain overflow-y-auto select-none">
               {filteredOptions.length === 0 ? (
                 <div className="px-3 py-3 text-center text-xs font-semibold text-slate-400 select-none">
                   {t('common.no_results')}

@@ -174,14 +174,21 @@ export function DatePicker({
     const vw = window.innerWidth;
     const vh = window.innerHeight;
     const width = Math.min(320, vw - 16);
+    const gap = 6;
+    const spaceBelow = vh - rect.bottom - gap - 12;
+    const spaceAbove = rect.top - gap - 12;
     const estHeight = enableTime ? 400 : 340;
-    const openTop = vh - rect.bottom < estHeight && rect.top > vh - rect.bottom;
+    const openTop = spaceBelow < estHeight && spaceAbove > spaceBelow;
+    const maxHeight = Math.max(220, openTop ? spaceAbove : spaceBelow);
     setPopoverStyle({
       position: 'fixed',
       zIndex: 85,
       width: `${width}px`,
+      maxWidth: 'calc(100vw - 16px)',
+      maxHeight: `${maxHeight}px`,
+      overflowY: 'auto',
       left: `${Math.max(8, Math.min(rect.left, vw - width - 8))}px`,
-      ...(openTop ? { bottom: `${vh - rect.top + 6}px` } : { top: `${rect.bottom + 6}px` }),
+      ...(openTop ? { bottom: `${vh - rect.top + gap}px` } : { top: `${rect.bottom + gap}px` }),
     });
   }
 
@@ -209,17 +216,23 @@ export function DatePicker({
         triggerRef.current?.focus();
       }
     }
+    function handleScroll(e: Event) {
+      if (e.target instanceof Node && popoverRef.current?.contains(e.target)) {
+        return;
+      }
+      updatePosition();
+    }
     document.addEventListener('mousedown', handleOutside);
     document.addEventListener('keydown', handleKey, true);
     window.addEventListener('resize', updatePosition);
-    window.addEventListener('scroll', updatePosition, true);
+    window.addEventListener('scroll', handleScroll, true);
     return () => {
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKey, true);
       window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('scroll', updatePosition, true);
+      window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [open]);
+  }, [open, enableTime]);
 
   function isDateDisabled(d: Date): boolean {
     const dayTs = startOfDay(d);
@@ -325,7 +338,7 @@ export function DatePicker({
           <div
             ref={popoverRef}
             style={popoverStyle}
-            className="glass-popover animate-popover-in flex flex-col gap-3 rounded-xl p-4 select-none"
+            className="glass-popover animate-popover-in custom-scrollbar flex flex-col gap-3 overscroll-contain rounded-xl p-4 select-none"
           >
             <div className="flex items-center justify-between">
               <button
