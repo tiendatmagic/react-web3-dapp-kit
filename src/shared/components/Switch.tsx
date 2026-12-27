@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 export interface SwitchProps {
   checked: boolean;
   onChange: (checked: boolean) => void;
@@ -17,16 +19,20 @@ export function Switch({
   disabled = false,
   className = '',
 }: SwitchProps) {
+  const inputId = useId();
   const control = (
     <label
+      htmlFor={inputId}
       className={`group relative inline-flex shrink-0 cursor-pointer items-center select-none ${
         disabled ? 'pointer-events-none opacity-50' : ''
       } ${type === 'inline' ? className : ''}`.trim()}
     >
       <input
+        id={inputId}
         type="checkbox"
         role="switch"
         aria-checked={checked}
+        aria-label={type === 'full' ? label : undefined}
         checked={checked}
         disabled={disabled}
         onChange={(e) => onChange(e.target.checked)}
@@ -60,7 +66,12 @@ export function Switch({
           disabled ? 'opacity-50' : ''
         } ${className}`.trim()}
       >
-        <div className="min-w-0 flex-1 space-y-0.5 pr-4 select-none">
+        <label
+          htmlFor={inputId}
+          className={`min-w-0 flex-1 space-y-0.5 pr-4 select-none ${
+            disabled ? 'pointer-events-none' : 'cursor-pointer'
+          }`}
+        >
           {label && (
             <span className="block text-xs font-bold text-slate-800 select-none dark:text-white">
               {label}
@@ -71,7 +82,7 @@ export function Switch({
               {description}
             </span>
           )}
-        </div>
+        </label>
         {control}
       </div>
     );

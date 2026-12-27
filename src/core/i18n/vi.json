@@ -32,7 +32,11 @@
     "browse": "Chọn tệp",
     "preview": "Xem trước tệp",
     "max_files_error": "Chỉ được tải lên tối đa {max} tệp.",
-    "max_size_error": "{name} vượt quá giới hạn {max} MB."
+    "max_size_error": "{name} vượt quá giới hạn {max} MB.",
+    "unsupported_type": "{name}: định dạng tệp không được hỗ trợ ({accept}).",
+    "total_size": "Tổng dung lượng",
+    "clear_all": "Xóa tất cả",
+    "retry": "Thử tải lại"
   },
   "chips": {
     "placeholder": "Nhập rồi nhấn Enter..."
@@ -89,6 +93,9 @@
     "vi": "Tiếng Việt"
   },
   "theme": {
+    "light": "Sáng",
+    "auto": "Hệ thống",
+    "dark": "Tối",
     "to_light": "Chuyển sang giao diện sáng",
     "to_dark": "Chuyển sang giao diện tối"
   },
@@ -258,7 +265,12 @@
       "page_headers": "Hero banner, PageHeader và SectionHeader chuẩn cho từng trang.",
       "ripple": "Hiệu ứng gợn sóng khi nhấn chuột hoặc chạm lên thẻ và nút.",
       "scroll_reveal": "Hiệu ứng hiện dần khi cuộn kết hợp bộ đếm số CountUpNumber.",
-      "speed_dial": "Nút nổi FAB mở rộng nhanh thao tác phụ theo 4 hướng."
+      "speed_dial": "Nút nổi FAB mở rộng nhanh thao tác phụ theo 4 hướng.",
+      "popconfirm": "Popover xác nhận thao tác nhanh ngay tại nút kích hoạt.",
+      "rating": "Đánh giá sao hỗ trợ nửa sao 0.5, xóa nhanh và preview diff khi hover.",
+      "image_lightbox": "Xem ảnh toàn màn hình hỗ trợ gallery, zoom, xoay, tải xuống và phím tắt.",
+      "tree_view": "Cây phân cấp hỗ trợ tìm kiếm tự mở nhánh và checkbox 3 trạng thái.",
+      "carousel": "Trình chiếu slide hỗ trợ vuốt, phím mũi tên, loop và autoplay."
     }
   },
   "speed_dial": {
@@ -326,5 +338,26 @@
     "description": "Kết nối mạng bị gián đoạn hoặc ứng dụng vừa được cập nhật. Hãy thử tải lại trang.",
     "retry": "Thử lại",
     "reload": "Tải lại trang"
+  },
+  "popconfirm": {
+    "default_title": "Xác nhận thao tác này?"
+  },
+  "rating": {
+    "aria_label": "Đánh giá sao",
+    "click_to_clear": "Nhấn để bỏ đánh giá"
+  },
+  "lightbox": {
+    "preview_title": "Xem ảnh",
+    "zoom_in": "Phóng to",
+    "zoom_out": "Thu nhỏ",
+    "rotate_left": "Xoay trái 90°",
+    "rotate_right": "Xoay phải 90°"
+  },
+  "tree": {
+    "search_placeholder": "Tìm trong cây...",
+    "expand_all": "Mở hết",
+    "collapse_all": "Thu hết",
+    "expand": "Mở rộng",
+    "collapse": "Thu gọn"
   }
 }

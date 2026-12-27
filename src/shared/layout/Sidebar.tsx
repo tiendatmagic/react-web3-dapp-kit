@@ -49,6 +49,10 @@ export function Sidebar({
   const [drawerMounted, setDrawerMounted] = useState(false);
   const [drawerClosing, setDrawerClosing] = useState(false);
   const closeTimerRef = useRef<number | null>(null);
+  const onMobileCloseRef = useRef(onMobileClose);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const mobileDialogRef = useRef<HTMLDivElement>(null);
+  onMobileCloseRef.current = onMobileClose;
 
   function toggleCollapsed() {
     setCollapsed((prev) => {
@@ -90,13 +94,19 @@ export function Sidebar({
 
   useEffect(() => {
     if (!drawerMounted) return;
+    previousFocusRef.current = document.activeElement as HTMLElement | null;
     const releaseScroll = lockBodyScroll();
+    const firstFocusable = mobileDialogRef.current?.querySelector('a, button') as HTMLElement | null;
+    firstFocusable?.focus();
 
     function handleKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape' && !e.defaultPrevented) onMobileClose();
+      if (e.key === 'Escape' && !e.defaultPrevented) {
+        e.preventDefault();
+        onMobileCloseRef.current();
+      }
     }
     function handleResize() {
-      if (window.innerWidth >= 1024) onMobileClose();
+      if (window.innerWidth >= 1024) onMobileCloseRef.current();
     }
 
     document.addEventListener('keydown', handleKeyDown);
@@ -105,8 +115,9 @@ export function Sidebar({
       releaseScroll();
       document.removeEventListener('keydown', handleKeyDown);
       window.removeEventListener('resize', handleResize);
+      previousFocusRef.current?.focus();
     };
-  }, [drawerMounted, onMobileClose]);
+  }, [drawerMounted]);
 
   function handleNavClick(path: string) {
     onNavigate(path);
@@ -255,16 +266,20 @@ export function Sidebar({
       {drawerMounted &&
         createPortal(
           <div
-            className="fixed inset-0 z-[80] select-none lg:hidden"
+            ref={mobileDialogRef}
+            className={`fixed inset-0 z-[80] select-none lg:hidden ${
+              drawerClosing ? 'pointer-events-none' : ''
+            }`}
             role="dialog"
             aria-modal="true"
             aria-label={t('common.menu')}
           >
             <div
-              className={`absolute inset-0 bg-black/50 ${
+              aria-hidden="true"
+              className={`drawer-backdrop absolute inset-0 bg-black/50 ${
                 drawerClosing ? 'animate-modal-backdrop-out' : 'animate-modal-backdrop-in'
               }`}
-              onClick={onMobileClose}
+              onClick={drawerClosing ? undefined : onMobileClose}
             />
 
             <aside
@@ -273,7 +288,7 @@ export function Sidebar({
                   ? `drawerLeftOut ${DRAWER_CLOSE_MS}ms cubic-bezier(0.4, 0, 1, 1) forwards`
                   : 'drawerLeftIn 220ms cubic-bezier(0.16, 1, 0.3, 1) forwards',
               }}
-              className="glass-dialog absolute inset-y-0 left-0 flex h-[100dvh] w-72 max-w-[80vw] flex-col border-r border-slate-200/60 bg-white sm:w-80 dark:border-slate-900/70 dark:bg-slate-950"
+              className="drawer-panel glass-dialog absolute inset-y-0 left-0 flex h-[100dvh] w-72 max-w-[80vw] flex-col border-r border-slate-200/60 bg-white sm:w-80 dark:border-slate-900/70 dark:bg-slate-950"
             >
               <a
                 href="/"

@@ -29,11 +29,17 @@ export function ScrollReveal({
 }: ScrollRevealProps) {
   const ref = useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = useState<boolean>(() => prefersReducedMotion());
+  const [settled, setSettled] = useState<boolean>(() => prefersReducedMotion());
 
   useEffect(() => {
     if (visible) return;
     const node = ref.current;
     if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setVisible(true);
+      setSettled(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -42,22 +48,34 @@ export function ScrollReveal({
           observer.disconnect();
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -32px 0px' },
+      { threshold: 0 },
     );
 
     observer.observe(node);
     return () => observer.disconnect();
   }, [visible]);
 
+  useEffect(() => {
+    if (!visible || settled) return;
+    const timer = window.setTimeout(() => setSettled(true), 560 + Math.max(0, delayMs));
+    return () => window.clearTimeout(timer);
+  }, [delayMs, settled, visible]);
+
   return (
     <div
       ref={ref}
       style={{
         opacity: visible ? 1 : 0,
-        transform: visible ? 'translate3d(0, 0, 0)' : `translate3d(0, ${yOffset}px, 0)`,
-        transitionDelay: visible && delayMs > 0 ? `${delayMs}ms` : '0ms',
+        transform: settled
+          ? undefined
+          : visible
+            ? 'translate3d(0, 0, 0)'
+            : `translate3d(0, ${yOffset}px, 0)`,
+        transitionDelay: visible && !settled && delayMs > 0 ? `${delayMs}ms` : '0ms',
       }}
-      className={`transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] will-change-[transform,opacity] ${className}`.trim()}
+      className={`transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+        settled ? '' : 'will-change-[transform,opacity]'
+      } ${className}`.trim()}
     >
       {children}
     </div>
@@ -87,11 +105,17 @@ export function CountUpNumber({
   const [displayValue, setDisplayValue] = useState<number>(() =>
     prefersReducedMotion() ? target : 0,
   );
+  const currentValueRef = useRef(displayValue);
+  currentValueRef.current = displayValue;
 
   useEffect(() => {
     if (started) return;
     const node = ref.current;
     if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setStarted(true);
+      return;
+    }
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -108,19 +132,21 @@ export function CountUpNumber({
 
   useEffect(() => {
     if (!started) return;
-    if (prefersReducedMotion()) {
+    if (prefersReducedMotion() || durationMs <= 0) {
       setDisplayValue(target);
       return;
     }
 
     let rafId = 0;
+    const startVal = currentValueRef.current;
+    const diff = target - startVal;
     const startTime = performance.now();
 
     const frame = (now: number) => {
       const elapsed = now - startTime;
       const progress = Math.min(elapsed / durationMs, 1);
       const eased = 1 - Math.pow(1 - progress, 3);
-      setDisplayValue(target * eased);
+      setDisplayValue(startVal + diff * eased);
       if (progress < 1) {
         rafId = window.requestAnimationFrame(frame);
       } else {

@@ -85,16 +85,23 @@ export function Popover({
     if (!tEl || !pEl) return;
 
     const tRect = tEl.getBoundingClientRect();
-    const pRect = pEl.getBoundingClientRect();
+    const pWidth = pEl.offsetWidth || 256;
+    const pHeight = pEl.offsetHeight || 160;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const spaceBelow = vh - tRect.bottom - offset - 12;
+    const spaceAbove = tRect.top - offset - 12;
+    const spaceRight = vw - tRect.right - offset - 12;
+    const spaceLeft = tRect.left - offset - 12;
     let resolved: PopoverPlacement = placement;
 
-    if (placement === 'bottom' && tRect.bottom + offset + pRect.height > window.innerHeight - 12 && tRect.top - offset - pRect.height >= 12) {
+    if (placement === 'bottom' && spaceBelow < pHeight && spaceAbove > spaceBelow) {
       resolved = 'top';
-    } else if (placement === 'top' && tRect.top - offset - pRect.height < 12 && tRect.bottom + offset + pRect.height <= window.innerHeight - 12) {
+    } else if (placement === 'top' && spaceAbove < pHeight && spaceBelow > spaceAbove) {
       resolved = 'bottom';
-    } else if (placement === 'right' && tRect.right + offset + pRect.width > window.innerWidth - 12 && tRect.left - offset - pRect.width >= 12) {
+    } else if (placement === 'right' && spaceRight < pWidth && spaceLeft > spaceRight) {
       resolved = 'left';
-    } else if (placement === 'left' && tRect.left - offset - pRect.width < 12 && tRect.right + offset + pRect.width <= window.innerWidth - 12) {
+    } else if (placement === 'left' && spaceLeft < pWidth && spaceRight > spaceLeft) {
       resolved = 'right';
     }
 
@@ -102,20 +109,26 @@ export function Popover({
     let left = 0;
     if (resolved === 'bottom') {
       top = tRect.bottom + offset;
-      left = tRect.left + tRect.width / 2 - pRect.width / 2;
+      left = tRect.left + tRect.width / 2 - pWidth / 2;
     } else if (resolved === 'top') {
-      top = tRect.top - offset - pRect.height;
-      left = tRect.left + tRect.width / 2 - pRect.width / 2;
+      top = Math.max(12, tRect.top - offset - Math.min(pHeight, Math.max(160, spaceAbove)));
+      left = tRect.left + tRect.width / 2 - pWidth / 2;
     } else if (resolved === 'right') {
-      top = tRect.top + tRect.height / 2 - pRect.height / 2;
+      top = tRect.top + tRect.height / 2 - pHeight / 2;
       left = tRect.right + offset;
     } else {
-      top = tRect.top + tRect.height / 2 - pRect.height / 2;
-      left = tRect.left - offset - pRect.width;
+      top = tRect.top + tRect.height / 2 - pHeight / 2;
+      left = tRect.left - offset - pWidth;
     }
 
-    left = Math.max(12, Math.min(left, window.innerWidth - pRect.width - 12));
-    top = Math.max(12, Math.min(top, window.innerHeight - pRect.height - 12));
+    left = Math.max(12, Math.min(left, vw - pWidth - 12));
+    top = Math.max(12, Math.min(top, vh - Math.min(pHeight, vh - 24) - 12));
+    const maxHeight =
+      resolved === 'bottom'
+        ? Math.max(140, spaceBelow)
+        : resolved === 'top'
+          ? Math.max(140, spaceAbove)
+          : Math.max(160, vh - 24);
 
     setResolvedPlacement(resolved);
     setStyle({
@@ -124,7 +137,7 @@ export function Popover({
       top,
       left,
       maxWidth: 'calc(100vw - 24px)',
-      maxHeight: Math.max(160, window.innerHeight - 24),
+      maxHeight,
       overflowY: 'auto',
     });
   }, [offset, placement]);
@@ -143,7 +156,7 @@ export function Popover({
       setOpen(false);
     }
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === 'Escape') {
+      if (e.key === 'Escape' && !e.defaultPrevented) {
         e.preventDefault();
         e.stopPropagation();
         setOpen(false);
@@ -157,12 +170,12 @@ export function Popover({
       updatePosition();
     }
     document.addEventListener('mousedown', onMouseDown);
-    document.addEventListener('keydown', onKeyDown, true);
+    document.addEventListener('keydown', onKeyDown);
     window.addEventListener('scroll', onScroll, true);
     window.addEventListener('resize', onResize);
     return () => {
       document.removeEventListener('mousedown', onMouseDown);
-      document.removeEventListener('keydown', onKeyDown, true);
+      document.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', onResize);
     };
@@ -214,6 +227,7 @@ export function Popover({
               }
             }}
             onClick={(e) => e.stopPropagation()}
+            aria-label={title || undefined}
             className={`glass-popover custom-scrollbar overscroll-contain rounded-xl p-4 text-slate-800 dark:text-slate-100 ${
               resolvedPlacement === 'top'
                 ? 'animate-popover-in-top'
@@ -224,7 +238,7 @@ export function Popover({
                     : 'animate-popover-in'
             } ${WIDTH_CLASSES[width]}`}
           >
-            {(title || showClose) && (
+            {(title || description || showClose) && (
               <div className="mb-2 flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   {title && (

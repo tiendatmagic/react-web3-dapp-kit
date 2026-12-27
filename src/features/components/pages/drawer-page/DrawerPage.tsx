@@ -16,9 +16,15 @@ import type { ComponentDemoEntry } from '@/features/components/types';
 
 function DrawerDemo() {
   const { showToast } = useToast();
-  const [openPos, setOpenPos] = useState<DrawerPosition | null>(null);
+  const [open, setOpen] = useState(false);
+  const [position, setPosition] = useState<DrawerPosition>('right');
   const [size, setSize] = useState<DrawerSize>('md');
   const [closeOnBackdrop, setCloseOnBackdrop] = useState(true);
+
+  function openDrawer(pos: DrawerPosition) {
+    setPosition(pos);
+    setOpen(true);
+  }
 
   return (
     <Card className="space-y-5">
@@ -57,28 +63,28 @@ function DrawerDemo() {
       </div>
 
       <div className="flex flex-wrap gap-2.5">
-        <Button variant="primary" size="sm" onClick={() => setOpenPos('right')}>
+        <Button variant="primary" size="sm" onClick={() => openDrawer('right')}>
           Mở Right Drawer
         </Button>
-        <Button variant="outline" size="sm" onClick={() => setOpenPos('left')}>
+        <Button variant="outline" size="sm" onClick={() => openDrawer('left')}>
           Mở Left Drawer
         </Button>
-        <Button variant="outline" size="sm" onClick={() => setOpenPos('bottom')}>
+        <Button variant="outline" size="sm" onClick={() => openDrawer('bottom')}>
           Mở Bottom Sheet
         </Button>
       </div>
 
       <Drawer
-        open={openPos !== null}
-        onClose={() => setOpenPos(null)}
-        position={openPos ?? 'right'}
+        open={open}
+        onClose={() => setOpen(false)}
+        position={position}
         size={size}
         closeOnBackdrop={closeOnBackdrop}
         title="Chi tiết giao dịch"
-        subtitle={`Vị trí: ${openPos ?? 'right'} · Kích cỡ: ${size}`}
+        subtitle={`Vị trí: ${position} · Kích cỡ: ${size}`}
         footer={
           <div className="flex w-full justify-end gap-2">
-            <Button variant="cancel" size="sm" onClick={() => setOpenPos(null)}>
+            <Button variant="cancel" size="sm" onClick={() => setOpen(false)}>
               Đóng
             </Button>
             <Button
@@ -86,7 +92,7 @@ function DrawerDemo() {
               size="sm"
               onClick={() => {
                 showToast('Đang mở trình khám phá khối (Explorer)...', 'info');
-                setOpenPos(null);
+                setOpen(false);
               }}
             >
               <ExternalLink className="h-3.5 w-3.5" strokeWidth={2} />

@@ -1,5 +1,7 @@
 import {
+  useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -56,6 +58,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
 
   const { t } = useI18n();
   const [open, setOpen] = useState(false);
+  const [openTop, setOpenTop] = useState(false);
   const [search, setSearch] = useState('');
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -79,7 +82,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
     return options.filter((o) => o.label.toLowerCase().includes(q));
   }, [options, search]);
 
-  function updatePosition() {
+  const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
     const vh = window.innerHeight;
@@ -87,33 +90,41 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
     const spaceAbove = rect.top - 8;
     const estimatedHeight = Math.min(280, filteredOptions.length * 42 + (showSearch ? 56 : 16));
 
-    const openTop =
+    const shouldOpenTop =
       placement === 'top' ||
       (placement === 'auto' && spaceBelow < Math.min(estimatedHeight, 220) && spaceAbove > spaceBelow);
 
     const rawWidth = Math.max(rect.width, menuMinWidth ?? 0);
     const width = Math.min(rawWidth, window.innerWidth - 16);
     const maxLeft = Math.max(8, window.innerWidth - width - 8);
+    setOpenTop(shouldOpenTop);
 
     setMenuStyle({
       position: 'fixed',
       zIndex: 85,
       width: `${width}px`,
       left: `${Math.max(8, Math.min(rect.left, maxLeft))}px`,
-      maxHeight: `${Math.max(140, Math.min(280, openTop ? spaceAbove : spaceBelow))}px`,
-      ...(openTop
+      maxHeight: `${Math.max(140, Math.min(280, shouldOpenTop ? spaceAbove : spaceBelow))}px`,
+      ...(shouldOpenTop
         ? { bottom: `${vh - rect.top + 6}px` }
         : { top: `${rect.bottom + 6}px` }),
     });
-  }
+  }, [filteredOptions.length, menuMinWidth, placement, showSearch]);
+
+  useLayoutEffect(() => {
+    if (open) {
+      updatePosition();
+    }
+  }, [open, updatePosition]);
 
   useEffect(() => {
     if (!open) {
       setSearch('');
       return;
     }
+    let focusTimer: number | null = null;
     if (showSearch) {
-      window.setTimeout(() => searchRef.current?.focus(), 0);
+      focusTimer = window.setTimeout(() => searchRef.current?.focus(), 0);
     }
 
     function handleOutside(e: MouseEvent) {
@@ -147,18 +158,13 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
     window.addEventListener('resize', handleReposition);
     window.addEventListener('scroll', handleScroll, true);
     return () => {
+      if (focusTimer !== null) window.clearTimeout(focusTimer);
       document.removeEventListener('mousedown', handleOutside);
       document.removeEventListener('keydown', handleKey, true);
       window.removeEventListener('resize', handleReposition);
       window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [open, showSearch]);
-
-  useEffect(() => {
-    if (open) {
-      updatePosition();
-    }
-  }, [open, filteredOptions.length, placement, menuMinWidth]);
+  }, [open, showSearch, updatePosition]);
 
   function isSelected(opt: SelectOption<T>): boolean {
     if (props.multiple) return props.value.includes(opt.value);
@@ -215,7 +221,9 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
             ref={menuRef}
             role="listbox"
             style={menuStyle}
-            className="glass-popover animate-popover-in flex flex-col overflow-hidden rounded-xl p-2 text-slate-800 select-none dark:text-slate-100"
+            className={`glass-popover flex flex-col overflow-hidden rounded-xl p-2 text-slate-800 select-none dark:text-slate-100 ${
+              openTop ? 'animate-popover-in-top' : 'animate-popover-in'
+            }`}
           >
             {showSearch && (
               <div className="mb-1.5 flex h-9 shrink-0 items-center gap-2 rounded-[11px] border border-slate-200/50 bg-slate-100 px-3 transition-[box-shadow] duration-150 focus-within:!border-primary focus-within:ring-1 focus-within:ring-primary/20 dark:border-slate-800/60 dark:bg-slate-950/40">

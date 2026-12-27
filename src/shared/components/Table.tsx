@@ -56,10 +56,22 @@ export function Table<T extends object>({
       if (av === bv) return 0;
       if (av === null || av === undefined) return 1;
       if (bv === null || bv === undefined) return -1;
-      const cmp =
-        typeof av === 'number' && typeof bv === 'number'
-          ? av - bv
-          : String(av).localeCompare(String(bv), undefined, { numeric: true });
+      let cmp = 0;
+      if (av instanceof Date && bv instanceof Date) {
+        const at = av.getTime();
+        const bt = bv.getTime();
+        if (Number.isNaN(at) && Number.isNaN(bt)) cmp = 0;
+        else if (Number.isNaN(at)) return 1;
+        else if (Number.isNaN(bt)) return -1;
+        else cmp = at - bt;
+      } else if (typeof av === 'number' && typeof bv === 'number') {
+        if (Number.isNaN(av) && Number.isNaN(bv)) cmp = 0;
+        else if (Number.isNaN(av)) return 1;
+        else if (Number.isNaN(bv)) return -1;
+        else cmp = av - bv;
+      } else {
+        cmp = String(av).localeCompare(String(bv), undefined, { numeric: true });
+      }
       return sortDir === 'asc' ? cmp : -cmp;
     });
   }, [data, sortKey, sortDir]);

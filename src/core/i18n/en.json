@@ -32,7 +32,11 @@
     "browse": "Choose file",
     "preview": "Preview file",
     "max_files_error": "You can upload up to {max} files.",
-    "max_size_error": "{name} exceeds the {max} MB limit."
+    "max_size_error": "{name} exceeds the {max} MB limit.",
+    "unsupported_type": "{name}: unsupported file format ({accept}).",
+    "total_size": "Total size",
+    "clear_all": "Clear all",
+    "retry": "Retry upload"
   },
   "chips": {
     "placeholder": "Type and press Enter..."
@@ -89,6 +93,9 @@
     "vi": "Tiếng Việt"
   },
   "theme": {
+    "light": "Light",
+    "auto": "System",
+    "dark": "Dark",
     "to_light": "Switch to light mode",
     "to_dark": "Switch to dark mode"
   },
@@ -258,7 +265,12 @@
       "page_headers": "Hero banner, PageHeader, and SectionHeader layout building blocks.",
       "ripple": "Touch-responsive ink ripple effect wrapping cards or interactive controls.",
       "scroll_reveal": "Intersection-based reveal animation paired with CountUpNumber counters.",
-      "speed_dial": "Expandable floating action button (FAB) in 4 directions."
+      "speed_dial": "Expandable floating action button (FAB) in 4 directions.",
+      "popconfirm": "Inline confirmation popover anchored directly to its trigger.",
+      "rating": "Accessible star rating with half-star steps, clear toggle, and hover preview.",
+      "image_lightbox": "Fullscreen image gallery with zoom, rotation, download, and keyboard controls.",
+      "tree_view": "Hierarchical tree with branch search, expand/collapse all, and tri-state checkboxes.",
+      "carousel": "Swipeable slide carousel with keyboard navigation, loop, and autoplay."
     }
   },
   "speed_dial": {
@@ -326,5 +338,26 @@
     "description": "The network connection was interrupted or the app was just updated. Please try again or reload.",
     "retry": "Retry",
     "reload": "Reload page"
+  },
+  "popconfirm": {
+    "default_title": "Are you sure?"
+  },
+  "rating": {
+    "aria_label": "Star rating",
+    "click_to_clear": "Click to clear"
+  },
+  "lightbox": {
+    "preview_title": "Image Preview",
+    "zoom_in": "Zoom in",
+    "zoom_out": "Zoom out",
+    "rotate_left": "Rotate left 90°",
+    "rotate_right": "Rotate right 90°"
+  },
+  "tree": {
+    "search_placeholder": "Filter tree...",
+    "expand_all": "Expand all",
+    "collapse_all": "Collapse all",
+    "expand": "Expand",
+    "collapse": "Collapse"
   }
 }

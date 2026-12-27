@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
 import { Button } from '@/shared/components/Button';
+import { TimePickerField } from '@/shared/components/TimePickerField';
 
 export interface DateRangeValue {
   startDate: Date | null;
@@ -16,6 +17,7 @@ export interface DateTimeRangeProps {
   placeholder?: string;
   showTime?: boolean;
   showPresets?: boolean;
+  placement?: 'auto' | 'top' | 'bottom';
   clearable?: boolean;
   disabled?: boolean;
   minDate?: Date;
@@ -24,6 +26,10 @@ export interface DateTimeRangeProps {
 }
 
 type ViewMode = 'days' | 'months' | 'years';
+
+function isValidDate(d: Date | null | undefined): d is Date {
+  return d instanceof Date && !Number.isNaN(d.getTime());
+}
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -49,61 +55,6 @@ function buildCalendarDays(year: number, month: number): Date[] {
   });
 }
 
-function TimeSegmentInput({
-  value,
-  max,
-  ariaLabel,
-  onChange,
-}: {
-  value: number;
-  max: number;
-  ariaLabel: string;
-  onChange: (val: number) => void;
-}) {
-  const [draft, setDraft] = useState(() => pad(value));
-  const [focused, setFocused] = useState(false);
-
-  useEffect(() => {
-    if (!focused) {
-      setDraft(pad(value));
-    }
-  }, [value, focused]);
-
-  function commit(raw: string) {
-    const parsed = Number.parseInt(raw, 10);
-    const clamped = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(max, parsed));
-    onChange(clamped);
-    setDraft(pad(clamped));
-  }
-
-  return (
-    <input
-      type="text"
-      inputMode="numeric"
-      maxLength={2}
-      aria-label={ariaLabel}
-      value={draft}
-      onFocus={(e) => {
-        setFocused(true);
-        e.currentTarget.select();
-      }}
-      onChange={(e) => {
-        const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
-        setDraft(digits);
-        const parsed = Number.parseInt(digits, 10);
-        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= max) {
-          onChange(parsed);
-        }
-      }}
-      onBlur={() => {
-        setFocused(false);
-        commit(draft);
-      }}
-      className="h-8 w-full rounded-lg border border-slate-200/60 bg-slate-100 text-center text-xs font-bold tabular-nums text-slate-800 outline-none focus:border-primary dark:border-slate-700/60 dark:bg-slate-950/60 dark:text-white"
-    />
-  );
-}
-
 export function DateTimeRange({
   value,
   onChange,
@@ -111,6 +62,7 @@ export function DateTimeRange({
   placeholder,
   showTime = false,
   showPresets = false,
+  placement = 'auto',
   clearable = true,
   disabled = false,
   minDate,
@@ -118,17 +70,24 @@ export function DateTimeRange({
   className = '',
 }: DateTimeRangeProps) {
   const { lang, t } = useI18n();
+  const safeStartValue = isValidDate(value.startDate) ? value.startDate : null;
+  const safeEndValue = isValidDate(value.endDate) ? value.endDate : null;
   const [open, setOpen] = useState(false);
+  const [openTop, setOpenTop] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('days');
-  const [cursorYear, setCursorYear] = useState(() => (value.startDate ?? new Date()).getFullYear());
-  const [cursorMonth, setCursorMonth] = useState(() => (value.startDate ?? new Date()).getMonth());
-  const [tempStart, setTempStart] = useState<Date | null>(value.startDate);
-  const [tempEnd, setTempEnd] = useState<Date | null>(value.endDate);
+  const [cursorYear, setCursorYear] = useState(() => (safeStartValue ?? new Date()).getFullYear());
+  const [cursorMonth, setCursorMonth] = useState(() => (safeStartValue ?? new Date()).getMonth());
+  const [tempStart, setTempStart] = useState<Date | null>(safeStartValue);
+  const [tempEnd, setTempEnd] = useState<Date | null>(safeEndValue);
   const [hoverDay, setHoverDay] = useState<Date | null>(null);
   const [startHour, setStartHour] = useState(0);
   const [startMinute, setStartMinute] = useState(0);
   const [endHour, setEndHour] = useState(23);
   const [endMinute, setEndMinute] = useState(59);
+  const startHourRef = useRef(0);
+  const startMinuteRef = useRef(0);
+  const endHourRef = useRef(23);
+  const endMinuteRef = useRef(59);
   const [animDir, setAnimDir] = useState<'prev' | 'next' | null>(null);
   const [animKey, setAnimKey] = useState(0);
   const [activePreset, setActivePreset] = useState<string | null>(null);
@@ -185,7 +144,7 @@ export function DateTimeRange({
     [yearBase],
   );
 
-  function updatePosition() {
+  const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
     const vw = window.innerWidth;
@@ -201,8 +160,11 @@ export function DateTimeRange({
       : showPresets
         ? 390
         : 350;
-    const openTop = spaceBelow < estHeight && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(220, openTop ? spaceAbove : spaceBelow);
+    const shouldOpenTop =
+      placement === 'top' ||
+      (placement === 'auto' && spaceBelow < estHeight && spaceAbove > spaceBelow);
+    const maxHeight = Math.max(220, shouldOpenTop ? spaceAbove : spaceBelow);
+    setOpenTop(shouldOpenTop);
     setPopoverStyle({
       position: 'fixed',
       zIndex: 85,
@@ -211,40 +173,66 @@ export function DateTimeRange({
       maxHeight: `${maxHeight}px`,
       overflowY: 'auto',
       left: `${Math.max(8, Math.min(rect.left, vw - width - 8))}px`,
-      ...(openTop ? { bottom: `${vh - rect.top + gap}px` } : { top: `${rect.bottom + gap}px` }),
+      ...(shouldOpenTop ? { bottom: `${vh - rect.top + gap}px` } : { top: `${rect.bottom + gap}px` }),
     });
-  }
+  }, [placement, showPresets, showTime]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePosition();
+  }, [open, updatePosition]);
 
   useEffect(() => {
     if (!open) return;
-    setTempStart(value.startDate);
-    setTempEnd(value.endDate);
-    setStartHour(value.startDate ? value.startDate.getHours() : 0);
-    setStartMinute(value.startDate ? value.startDate.getMinutes() : 0);
-    setEndHour(value.endDate ? value.endDate.getHours() : 23);
-    setEndMinute(value.endDate ? value.endDate.getMinutes() : 59);
-    const base = value.startDate ?? new Date();
+    const sh = safeStartValue ? safeStartValue.getHours() : 0;
+    const sm = safeStartValue ? safeStartValue.getMinutes() : 0;
+    const eh = safeEndValue ? safeEndValue.getHours() : 23;
+    const em = safeEndValue ? safeEndValue.getMinutes() : 59;
+    setTempStart(safeStartValue);
+    setTempEnd(safeEndValue);
+    setStartHour(sh);
+    setStartMinute(sm);
+    setEndHour(eh);
+    setEndMinute(em);
+    startHourRef.current = sh;
+    startMinuteRef.current = sm;
+    endHourRef.current = eh;
+    endMinuteRef.current = em;
+    const base = safeStartValue ?? new Date();
     setCursorYear(base.getFullYear());
     setCursorMonth(base.getMonth());
+    setAnimDir(null);
+    setActivePreset(null);
     setViewMode('days');
-    updatePosition();
 
     function handleOutside(e: MouseEvent) {
       const target = e.target as Node;
+      if (target instanceof Element && target.closest('[data-time-picker-popover="true"]')) {
+        return;
+      }
       if (!triggerRef.current?.contains(target) && !popoverRef.current?.contains(target)) {
         setOpen(false);
       }
     }
     function handleKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
+        if (document.querySelector('[data-time-picker-popover="true"]')) return;
         e.preventDefault();
         e.stopPropagation();
+        if (viewMode !== 'days') {
+          setViewMode('days');
+          return;
+        }
         setOpen(false);
         triggerRef.current?.focus();
       }
     }
     function handleScroll(e: Event) {
-      if (e.target instanceof Node && popoverRef.current?.contains(e.target)) {
+      if (
+        e.target instanceof Node &&
+        (popoverRef.current?.contains(e.target) ||
+          (e.target instanceof Element && e.target.closest('[data-time-picker-popover="true"]')))
+      ) {
         return;
       }
       updatePosition();
@@ -259,7 +247,7 @@ export function DateTimeRange({
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [open, showTime, showPresets]);
+  }, [open, updatePosition, viewMode]);
 
   function isDateDisabled(d: Date): boolean {
     const tDay = startOfDay(d);
@@ -321,8 +309,16 @@ export function DateTimeRange({
       end = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), 23, 59, 0, 0);
     }
     if (startOfDay(end) < startOfDay(start)) {
-      end = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 23, 59, 0, 0);
+      start = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 0, 0, 0, 0);
     }
+    setStartHour(0);
+    setStartMinute(0);
+    setEndHour(23);
+    setEndMinute(59);
+    startHourRef.current = 0;
+    startMinuteRef.current = 0;
+    endHourRef.current = 23;
+    endMinuteRef.current = 59;
     setTempStart(start);
     setTempEnd(end);
     setActivePreset(id);
@@ -349,34 +345,39 @@ export function DateTimeRange({
 
   function handleApply() {
     if (!tempStart) return;
-    const s = new Date(
+    let s = new Date(
       tempStart.getFullYear(),
       tempStart.getMonth(),
       tempStart.getDate(),
-      showTime ? startHour : 0,
-      showTime ? startMinute : 0,
+      showTime ? startHourRef.current : 0,
+      showTime ? startMinuteRef.current : 0,
       0,
       0,
     );
     const rawEnd = tempEnd ?? tempStart;
-    const e = new Date(
+    let e = new Date(
       rawEnd.getFullYear(),
       rawEnd.getMonth(),
       rawEnd.getDate(),
-      showTime ? endHour : 23,
-      showTime ? endMinute : 59,
+      showTime ? endHourRef.current : 23,
+      showTime ? endMinuteRef.current : 59,
       0,
       0,
     );
+    if (s.getTime() > e.getTime()) {
+      const tmp = s;
+      s = e;
+      e = tmp;
+    }
     onChange({ startDate: s, endDate: e });
     setOpen(false);
   }
 
   const displayValue = useMemo(() => {
-    if (!value.startDate) return '';
-    if (!value.endDate) return formatShort(value.startDate, showTime);
-    return `${formatShort(value.startDate, showTime)} – ${formatShort(value.endDate, showTime)}`;
-  }, [value.startDate, value.endDate, showTime]);
+    if (!safeStartValue) return '';
+    if (!safeEndValue) return formatShort(safeStartValue, showTime);
+    return `${formatShort(safeStartValue, showTime)} – ${formatShort(safeEndValue, showTime)}`;
+  }, [safeStartValue, safeEndValue, showTime]);
 
   const effectiveEnd = tempEnd ?? (tempStart && hoverDay ? hoverDay : null);
   const rangeStartTs =
@@ -412,11 +413,12 @@ export function DateTimeRange({
         </span>
 
         <div className="ml-2 flex shrink-0 items-center gap-1.5">
-          {value.startDate && clearable && !disabled && (
+          {safeStartValue && clearable && !disabled && (
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
+                setActivePreset(null);
                 onChange({ startDate: null, endDate: null });
               }}
               aria-label={t('date.clear')}
@@ -434,7 +436,9 @@ export function DateTimeRange({
           <div
             ref={popoverRef}
             style={popoverStyle}
-            className="glass-popover animate-popover-in custom-scrollbar flex flex-col gap-3.5 overscroll-contain rounded-xl p-4 select-none"
+            className={`glass-popover custom-scrollbar flex flex-col gap-3.5 overscroll-contain rounded-xl p-4 select-none ${
+              openTop ? 'animate-popover-in-top' : 'animate-popover-in'
+            }`}
           >
             {showPresets && (
               <div className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-3 dark:border-slate-800/60">
@@ -642,47 +646,43 @@ export function DateTimeRange({
 
             {showTime && (
               <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800/60">
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                     <Clock className="h-3 w-3 text-primary" strokeWidth={2} />
                     {t('date.start_time')}
                   </span>
-                  <div className="flex items-center gap-1">
-                    <TimeSegmentInput
-                      value={startHour}
-                      max={23}
-                      ariaLabel={`${t('date.start_time')} - ${t('date.hours_label')}`}
-                      onChange={setStartHour}
-                    />
-                    <span className="text-xs font-bold text-slate-400">:</span>
-                    <TimeSegmentInput
-                      value={startMinute}
-                      max={59}
-                      ariaLabel={`${t('date.start_time')} - ${t('date.minutes_label')}`}
-                      onChange={setStartMinute}
-                    />
-                  </div>
+                  <TimePickerField
+                    compact
+                    value={`${pad(startHour)}:${pad(startMinute)}`}
+                    onChange={(next) => {
+                      const [hStr = '0', mStr = '0'] = next.split(':');
+                      const nh = Number.parseInt(hStr, 10) || 0;
+                      const nm = Number.parseInt(mStr, 10) || 0;
+                      startHourRef.current = nh;
+                      startMinuteRef.current = nm;
+                      setStartHour(nh);
+                      setStartMinute(nm);
+                    }}
+                  />
                 </div>
-                <div className="space-y-1">
+                <div className="space-y-1.5">
                   <span className="flex items-center gap-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                     <Clock className="h-3 w-3 text-primary" strokeWidth={2} />
                     {t('date.end_time')}
                   </span>
-                  <div className="flex items-center gap-1">
-                    <TimeSegmentInput
-                      value={endHour}
-                      max={23}
-                      ariaLabel={`${t('date.end_time')} - ${t('date.hours_label')}`}
-                      onChange={setEndHour}
-                    />
-                    <span className="text-xs font-bold text-slate-400">:</span>
-                    <TimeSegmentInput
-                      value={endMinute}
-                      max={59}
-                      ariaLabel={`${t('date.end_time')} - ${t('date.minutes_label')}`}
-                      onChange={setEndMinute}
-                    />
-                  </div>
+                  <TimePickerField
+                    compact
+                    value={`${pad(endHour)}:${pad(endMinute)}`}
+                    onChange={(next) => {
+                      const [hStr = '0', mStr = '0'] = next.split(':');
+                      const nh = Number.parseInt(hStr, 10) || 0;
+                      const nm = Number.parseInt(mStr, 10) || 0;
+                      endHourRef.current = nh;
+                      endMinuteRef.current = nm;
+                      setEndHour(nh);
+                      setEndMinute(nm);
+                    }}
+                  />
                 </div>
               </div>
             )}

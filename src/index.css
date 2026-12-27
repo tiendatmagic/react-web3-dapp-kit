@@ -445,21 +445,30 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
 }
 
 @utility progress-striped {
-  background-image: linear-gradient(
-    45deg,
-    rgba(255, 255, 255, 0.22) 25%,
-    transparent 25%,
-    transparent 50%,
-    rgba(255, 255, 255, 0.22) 50%,
-    rgba(255, 255, 255, 0.22) 75%,
-    transparent 75%,
-    transparent
-  );
-  background-size: 1rem 1rem;
+  position: relative;
+  overflow: hidden;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.28) 25%,
+      transparent 25%,
+      transparent 50%,
+      rgba(255, 255, 255, 0.28) 50%,
+      rgba(255, 255, 255, 0.28) 75%,
+      transparent 75%,
+      transparent
+    );
+    background-size: 1rem 1rem;
+  }
 }
 
 @utility progress-striped-animated {
-  animation: var(--animate-progress-striped);
+  &::after {
+    animation: var(--animate-progress-striped);
+  }
 }
 
 @utility progress-fill-indeterminate {
@@ -471,10 +480,12 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
   .app-ripple-element {
     display: none;
   }
+  .drawer-panel,
+  .drawer-backdrop,
   .otp-char-in,
   .otp-shake,
   .otp-success-wave,
-  .progress-striped-animated,
+  .progress-striped-animated::after,
   .progress-fill-indeterminate {
     animation: none !important;
   }

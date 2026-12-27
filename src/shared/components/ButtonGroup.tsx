@@ -53,7 +53,11 @@ export function ButtonGroup<T extends string | number = string>({
         } ${fullWidth ? 'w-full' : ''}`;
 
     return (
-      <div role="group" className={`${childContainerCls} ${className}`.trim()}>
+      <div
+        role="group"
+        aria-disabled={disabled || undefined}
+        className={`${childContainerCls} ${disabled ? 'pointer-events-none opacity-50' : ''} ${className}`.trim()}
+      >
         {children}
       </div>
     );
@@ -125,7 +129,7 @@ export function ButtonGroup<T extends string | number = string>({
             aria-label={opt.ariaLabel ?? opt.label}
             disabled={isDisabled}
             onClick={() => handleClick(opt)}
-            className={`inline-flex items-center justify-center font-bold whitespace-nowrap select-none transition-[transform,scale,background-color,opacity] duration-150 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 ${
+            className={`inline-flex items-center justify-center font-bold whitespace-nowrap outline-none select-none transition-[transform,scale,background-color,opacity] duration-150 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/40 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-45 ${
               SIZE_CLASSES[size]
             } ${fullWidth ? 'flex-1' : ''} ${visualCls} ${borderCls}`}
           >

@@ -10,106 +10,63 @@ import {
   type ReactNode,
 } from 'react';
 
-type Theme = 'light' | 'dark';
-
-interface StoredThemePreference {
-  theme: Theme;
-  expiresAt: number;
-}
+export type Theme = 'light' | 'dark';
+export type ThemeMode = 'light' | 'auto' | 'dark';
 
 interface ThemeContextValue {
   theme: Theme;
+  themeMode: ThemeMode;
   toggleTheme: () => void;
   setTheme: (theme: Theme) => void;
+  setThemeMode: (mode: ThemeMode) => void;
 }
 
-const STORAGE_KEY = 'react-web3-wallet-theme';
-const LIGHT_START_HOUR = 6;
-const LIGHT_END_HOUR = 21;
-const OVERRIDE_TTL_MS = 3 * 60 * 60 * 1000;
-
+const STORAGE_KEY = 'react-web3-wallet-theme-mode';
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
-function getThemeByClientTime(date: Date = new Date()): Theme {
-  const hour = date.getHours();
-  return hour >= LIGHT_START_HOUR && hour < LIGHT_END_HOUR ? 'light' : 'dark';
+function getSystemTheme(): Theme {
+  if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
 }
 
-function getMsUntilNextTimeBoundary(date: Date = new Date()): number {
-  const next = new Date(date);
-  const hour = date.getHours();
-
-  if (hour < LIGHT_START_HOUR) {
-    next.setHours(LIGHT_START_HOUR, 0, 0, 0);
-  } else if (hour < LIGHT_END_HOUR) {
-    next.setHours(LIGHT_END_HOUR, 0, 0, 0);
-  } else {
-    next.setDate(next.getDate() + 1);
-    next.setHours(LIGHT_START_HOUR, 0, 0, 0);
-  }
-
-  return Math.max(next.getTime() - date.getTime(), 1000);
-}
-
-function readStoredPreference(): StoredThemePreference | null {
-  if (typeof window === 'undefined') return null;
+function readStoredMode(): ThemeMode {
+  if (typeof window === 'undefined') return 'auto';
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-
-    const parsed: unknown = JSON.parse(raw);
-    if (
-      typeof parsed === 'object' &&
-      parsed !== null &&
-      'theme' in parsed &&
-      'expiresAt' in parsed &&
-      ((parsed as StoredThemePreference).theme === 'light' ||
-        (parsed as StoredThemePreference).theme === 'dark') &&
-      typeof (parsed as StoredThemePreference).expiresAt === 'number' &&
-      Number.isFinite((parsed as StoredThemePreference).expiresAt)
-    ) {
-      if (Date.now() < (parsed as StoredThemePreference).expiresAt) {
-        return parsed as StoredThemePreference;
-      }
-    }
-
-    window.localStorage.removeItem(STORAGE_KEY);
+    if (raw === 'light' || raw === 'auto' || raw === 'dark') return raw;
   } catch {
-    try {
-      window.localStorage.removeItem(STORAGE_KEY);
-    } catch {
-
-    }
+    return 'auto';
   }
-  return null;
+  return 'auto';
 }
 
-function saveManualPreference(theme: Theme): number {
-  const expiresAt = Date.now() + OVERRIDE_TTL_MS;
+function saveMode(mode: ThemeMode) {
   try {
-    const payload: StoredThemePreference = { theme, expiresAt };
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    window.localStorage.setItem(STORAGE_KEY, mode);
   } catch {
-
+    return;
   }
-  return expiresAt;
-}
-
-function getInitialTheme(): Theme {
-  if (typeof window === 'undefined') return 'dark';
-  const stored = readStoredPreference();
-  return stored ? stored.theme : getThemeByClientTime();
 }
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(getInitialTheme);
-  const [overrideExpiresAt, setOverrideExpiresAt] = useState<number | null>(
-    () => readStoredPreference()?.expiresAt ?? null,
-  );
+  const [themeMode, setThemeModeState] = useState<ThemeMode>(readStoredMode);
+  const [systemTheme, setSystemTheme] = useState<Theme>(getSystemTheme);
+  const theme: Theme = themeMode === 'auto' ? systemTheme : themeMode;
   const themeRef = useRef<Theme>(theme);
   const isInitialRef = useRef(true);
   const rafOuterRef = useRef<number | null>(null);
   const rafInnerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const mql = window.matchMedia('(prefers-color-scheme: dark)');
+    const onChange = (e: MediaQueryListEvent) => {
+      setSystemTheme(e.matches ? 'dark' : 'light');
+    };
+    setSystemTheme(mql.matches ? 'dark' : 'light');
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, []);
 
   useLayoutEffect(() => {
     themeRef.current = theme;
@@ -136,7 +93,6 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     body.classList.toggle('dark', isDark);
 
     if (!isInitial) {
-
       void root.offsetHeight;
       rafOuterRef.current = window.requestAnimationFrame(() => {
         rafOuterRef.current = null;
@@ -159,54 +115,25 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     };
   }, [theme]);
 
-  useEffect(() => {
-    const syncTheme = () => {
-      const stored = readStoredPreference();
-      if (stored) {
-        setThemeState(stored.theme);
-        setOverrideExpiresAt(stored.expiresAt);
-      } else {
-        setThemeState(getThemeByClientTime());
-        setOverrideExpiresAt(null);
-      }
-    };
-
-    const delay =
-      overrideExpiresAt !== null
-        ? Math.max(overrideExpiresAt - Date.now(), 0)
-        : getMsUntilNextTimeBoundary();
-
-    const timerId = window.setTimeout(syncTheme, delay);
-
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === 'visible') {
-        syncTheme();
-      }
-    };
-
-    document.addEventListener('visibilitychange', handleVisibilityChange);
-    return () => {
-      window.clearTimeout(timerId);
-      document.removeEventListener('visibilitychange', handleVisibilityChange);
-    };
-  }, [overrideExpiresAt, theme]);
+  const setThemeMode = useCallback((mode: ThemeMode) => {
+    saveMode(mode);
+    setThemeModeState(mode);
+  }, []);
 
   const setTheme = useCallback((next: Theme) => {
-    const expiresAt = saveManualPreference(next);
-    setOverrideExpiresAt(expiresAt);
-    setThemeState(next);
+    saveMode(next);
+    setThemeModeState(next);
   }, []);
 
   const toggleTheme = useCallback(() => {
     const next: Theme = themeRef.current === 'dark' ? 'light' : 'dark';
-    const expiresAt = saveManualPreference(next);
-    setOverrideExpiresAt(expiresAt);
-    setThemeState(next);
+    saveMode(next);
+    setThemeModeState(next);
   }, []);
 
   const value = useMemo(
-    () => ({ theme, toggleTheme, setTheme }),
-    [theme, toggleTheme, setTheme],
+    () => ({ theme, themeMode, toggleTheme, setTheme, setThemeMode }),
+    [theme, themeMode, toggleTheme, setTheme, setThemeMode],
   );
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

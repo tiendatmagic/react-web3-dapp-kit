@@ -61,6 +61,7 @@ export function Autocomplete({
   const wrapperRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [openUp, setOpenUp] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [panelStyle, setPanelStyle] = useState<CSSProperties>({
     position: 'fixed',
@@ -84,6 +85,14 @@ export function Autocomplete({
 
   const shouldShow = open && value.trim().length >= minChars && !disabled;
 
+  useEffect(() => {
+    if (disabled) setOpen(false);
+  }, [disabled]);
+
+  useEffect(() => {
+    setActiveIndex(-1);
+  }, [options]);
+
   const updatePosition = useCallback(() => {
     const el = wrapperRef.current;
     if (!el) return;
@@ -91,15 +100,17 @@ export function Autocomplete({
     const gap = 6;
     const spaceBelow = window.innerHeight - rect.bottom - gap - 12;
     const spaceAbove = rect.top - gap - 12;
-    const openUp = spaceBelow < 200 && spaceAbove > spaceBelow;
+    const shouldOpenUp = spaceBelow < 200 && spaceAbove > spaceBelow;
+    const width = Math.min(rect.width, window.innerWidth - 16);
+    setOpenUp(shouldOpenUp);
 
     setPanelStyle({
       position: 'fixed',
       zIndex: 85,
-      left: rect.left,
-      width: rect.width,
-      maxHeight: Math.max(120, Math.min(260, openUp ? spaceAbove : spaceBelow)),
-      ...(openUp
+      left: Math.max(8, Math.min(rect.left, window.innerWidth - width - 8)),
+      width,
+      maxHeight: Math.max(120, Math.min(260, shouldOpenUp ? spaceAbove : spaceBelow)),
+      ...(shouldOpenUp
         ? { bottom: window.innerHeight - rect.top + gap }
         : { top: rect.bottom + gap }),
     });
@@ -139,17 +150,34 @@ export function Autocomplete({
     setActiveIndex(-1);
   }
 
+  useEffect(() => {
+    if (!shouldShow || activeIndex < 0) return;
+    panelRef.current
+      ?.querySelector(`[data-option-index="${activeIndex}"]`)
+      ?.scrollIntoView({ block: 'nearest' });
+  }, [activeIndex, shouldShow]);
+
+  function findNextEnabledIndex(start: number, step: 1 | -1): number {
+    if (filtered.length === 0) return -1;
+    for (let i = 1; i <= filtered.length; i += 1) {
+      const idx = (start + i * step + filtered.length) % filtered.length;
+      if (!filtered[idx]?.disabled) return idx;
+    }
+    return -1;
+  }
+
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
+    if (e.nativeEvent.isComposing) return;
     if (!shouldShow) {
       if (e.key === 'ArrowDown') setOpen(true);
       return;
     }
     if (e.key === 'ArrowDown') {
       e.preventDefault();
-      setActiveIndex((prev) => (prev + 1 < filtered.length ? prev + 1 : 0));
+      setActiveIndex((prev) => findNextEnabledIndex(prev, 1));
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      setActiveIndex((prev) => (prev - 1 >= 0 ? prev - 1 : filtered.length - 1));
+      setActiveIndex((prev) => findNextEnabledIndex(prev < 0 ? 0 : prev, -1));
     } else if (e.key === 'Enter' && activeIndex >= 0 && filtered[activeIndex]) {
       e.preventDefault();
       selectOption(filtered[activeIndex]);
@@ -187,6 +215,13 @@ export function Autocomplete({
           disabled={disabled}
           placeholder={placeholder ?? t('common.search')}
           onFocus={() => setOpen(true)}
+          onBlur={(e) => {
+            const related = e.relatedTarget as Node | null;
+            if (related && (panelRef.current?.contains(related) || wrapperRef.current?.contains(related))) {
+              return;
+            }
+            setOpen(false);
+          }}
           onChange={(e) => {
             onChange(e.target.value);
             setOpen(true);
@@ -227,7 +262,9 @@ export function Autocomplete({
             ref={panelRef}
             role="listbox"
             style={panelStyle}
-            className="glass-popover animate-popover-in custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5"
+            className={`glass-popover custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5 ${
+              openUp ? 'animate-popover-in-top' : 'animate-popover-in'
+            }`}
           >
             {loading ? (
               <div className="flex items-center justify-center gap-2 px-3 py-4 text-xs font-semibold text-slate-500">
@@ -243,14 +280,15 @@ export function Autocomplete({
                 <button
                   key={String(opt.value)}
                   type="button"
+                  data-option-index={idx}
                   role="option"
                   aria-selected={idx === activeIndex}
                   disabled={opt.disabled}
                   onMouseEnter={() => setActiveIndex(idx)}
                   onMouseDown={(e) => {
                     e.preventDefault();
-                    selectOption(opt);
                   }}
+                  onClick={() => selectOption(opt)}
                   className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-[background-color,opacity] duration-100 disabled:pointer-events-none disabled:opacity-45 ${
                     idx === activeIndex
                       ? 'bg-primary/[0.1] text-primary dark:bg-primary/[0.18]'

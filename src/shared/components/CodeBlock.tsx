@@ -230,7 +230,18 @@ function highlightStyleLine(line: string, state: TokenState): string {
     if (line[i] === '"' || line[i] === "'") {
       const quote = line[i];
       let j = i + 1;
-      while (j < len && (line[j] !== quote || line[j - 1] === '\\')) j++;
+      while (j < len) {
+        if (line[j] === quote) {
+          let slashes = 0;
+          let k = j - 1;
+          while (k >= i && line[k] === '\\') {
+            slashes++;
+            k--;
+          }
+          if (slashes % 2 === 0) break;
+        }
+        j++;
+      }
       if (j < len) j++;
       out.push(wrapToken(line.slice(i, j), 'string'));
       i = j;
@@ -319,7 +330,16 @@ function highlightScriptLine(line: string, state: TokenState): string {
     if (line[i] === '"' || line[i] === "'" || line[i] === '`') {
       const quote = line[i];
       let j = i + 1;
-      while (j < len && (line[j] !== quote || line[j - 1] === '\\')) {
+      while (j < len) {
+        if (line[j] === quote) {
+          let slashes = 0;
+          let k = j - 1;
+          while (k >= i && line[k] === '\\') {
+            slashes++;
+            k--;
+          }
+          if (slashes % 2 === 0) break;
+        }
         j++;
       }
       if (j < len) j++;
@@ -417,13 +437,15 @@ function highlightLineSyntax(line: string, lang: string, state: TokenState): str
   return highlightScriptLine(line, state);
 }
 
+const EMPTY_HIGHLIGHT_LINES: number[] = [];
+
 export function CodeBlock({
   code = '',
   language = 'tsx',
   fileName = '',
   files,
   showLineNumbers = true,
-  highlightLines = [],
+  highlightLines = EMPTY_HIGHLIGHT_LINES,
   showCopyButton = true,
   collapsible = false,
   maxHeight = '560px',
@@ -436,17 +458,16 @@ export function CodeBlock({
   const [isWrapped, setIsWrapped] = useState(wrapLines);
   const [isCollapsed, setIsCollapsed] = useState(collapsible);
   const copiedTimerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
     setIsWrapped(wrapLines);
   }, [wrapLines]);
 
   useEffect(() => {
-    setActiveIndex(0);
-  }, [files]);
-
-  useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (copiedTimerRef.current !== null) {
         window.clearTimeout(copiedTimerRef.current);
       }
@@ -454,9 +475,10 @@ export function CodeBlock({
   }, []);
 
   const fileList = files ?? [];
+  const safeActiveIndex = fileList.length > 0 ? Math.min(activeIndex, fileList.length - 1) : 0;
   const currentFile: CodeFile =
     fileList.length > 0
-      ? fileList[Math.min(activeIndex, fileList.length - 1)]
+      ? fileList[safeActiveIndex]
       : { name: fileName, language, code, highlightLines };
 
   const currentCode = currentFile.code || '';
@@ -492,14 +514,34 @@ export function CodeBlock({
   }, [currentCode, currentLanguage, activeHighlights]);
 
   function triggerCopied() {
+    if (!mountedRef.current) return;
     setCopied(true);
     if (copiedTimerRef.current !== null) {
       window.clearTimeout(copiedTimerRef.current);
     }
     copiedTimerRef.current = window.setTimeout(() => {
-      setCopied(false);
+      if (mountedRef.current) setCopied(false);
       copiedTimerRef.current = null;
     }, 2000);
+  }
+
+  function fallbackCopy(text: string) {
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.top = '0';
+    textarea.style.left = '0';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    try {
+      textarea.select();
+      if (document.execCommand('copy')) {
+        triggerCopied();
+      }
+    } finally {
+      document.body.removeChild(textarea);
+    }
   }
 
   function handleCopy() {
@@ -508,33 +550,9 @@ export function CodeBlock({
       navigator.clipboard
         .writeText(currentCode)
         .then(triggerCopied)
-        .catch(() => {
-          const textarea = document.createElement('textarea');
-          textarea.value = currentCode;
-          textarea.style.position = 'fixed';
-          textarea.style.opacity = '0';
-          document.body.appendChild(textarea);
-          textarea.select();
-          try {
-            document.execCommand('copy');
-            triggerCopied();
-          } finally {
-            document.body.removeChild(textarea);
-          }
-        });
+        .catch(() => fallbackCopy(currentCode));
     } else {
-      const textarea = document.createElement('textarea');
-      textarea.value = currentCode;
-      textarea.style.position = 'fixed';
-      textarea.style.opacity = '0';
-      document.body.appendChild(textarea);
-      textarea.select();
-      try {
-        document.execCommand('copy');
-        triggerCopied();
-      } finally {
-        document.body.removeChild(textarea);
-      }
+      fallbackCopy(currentCode);
     }
   }
 
@@ -548,7 +566,7 @@ export function CodeBlock({
             <TabGroup
               size="sm"
               options={fileTabs}
-              value={activeIndex}
+              value={safeActiveIndex}
               onChange={(val) => setActiveIndex(val)}
             />
           ) : (
@@ -626,7 +644,7 @@ export function CodeBlock({
         }`}
         style={{ maxHeight: isCollapsed ? '140px' : maxHeight }}
       >
-        <div className="py-3">
+        <div className={`py-3 ${!isWrapped ? 'min-w-max' : ''}`}>
           {lineList.map((line) => (
             <div
               key={line.number}

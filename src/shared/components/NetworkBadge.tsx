@@ -16,15 +16,19 @@ export function NetworkBadge() {
   const [open, setOpen] = useState(false);
   const [switchingId, setSwitchingId] = useState<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const switchSeqRef = useRef(0);
 
   useEffect(() => {
+    if (!open) return;
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
         setOpen(false);
       }
     }
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        event.preventDefault();
+        event.stopPropagation();
         setOpen(false);
       }
     }
@@ -34,7 +38,7 @@ export function NetworkBadge() {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [open]);
 
   if (!activeChain) return null;
 
@@ -46,14 +50,21 @@ export function NetworkBadge() {
       setOpen(false);
       return;
     }
+    const seq = ++switchSeqRef.current;
     try {
       setSwitchingId(chainId);
       await switchChain(target);
-      setOpen(false);
+      if (switchSeqRef.current === seq) {
+        setOpen(false);
+      }
     } catch (err) {
-      showToast(formatWeb3Error(err, t, 'switch'), 'error');
+      if (switchSeqRef.current === seq) {
+        showToast(formatWeb3Error(err, t, 'switch'), 'error');
+      }
     } finally {
-      setSwitchingId(null);
+      if (switchSeqRef.current === seq) {
+        setSwitchingId(null);
+      }
     }
   }
 

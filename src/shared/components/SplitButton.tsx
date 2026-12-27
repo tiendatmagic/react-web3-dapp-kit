@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { ChevronDown, Loader2 } from 'lucide-react';
+import { useI18n } from '@/core/contexts/i18n.context';
 import { buttonClasses } from '@/shared/components/Button';
 import {
   DropdownMenu,
@@ -27,6 +28,7 @@ export interface SplitButtonProps {
   disabled?: boolean;
   placement?: DropdownMenuProps['placement'];
   menuWidth?: string;
+  moreOptionsAriaLabel?: string;
   onClick?: () => void;
   onItemClick?: (item: DropdownMenuItem) => void;
   className?: string;
@@ -48,6 +50,15 @@ const CONTAINER_BG: Record<SplitButtonVariant, string> = {
   success: 'bg-emerald-500 shadow-xs',
   info: 'bg-sky-500 shadow-xs',
   danger: 'bg-rose-500 shadow-xs',
+};
+
+const SEGMENT_HOVER: Record<SplitButtonVariant, string> = {
+  primary: 'hover:bg-black/10 hover:opacity-100',
+  secondary: 'hover:bg-primary/[0.08] dark:hover:bg-primary/[0.15]',
+  outline: 'hover:bg-slate-100 dark:hover:bg-slate-800',
+  success: 'hover:bg-emerald-600',
+  info: 'hover:bg-sky-600',
+  danger: 'hover:bg-rose-600',
 };
 
 const TOGGLE_PADDING: Record<SplitButtonSize, string> = {
@@ -72,14 +83,17 @@ export function SplitButton({
   disabled = false,
   placement = 'bottom-right',
   menuWidth = 'w-56',
+  moreOptionsAriaLabel,
   onClick,
   onItemClick,
   className = '',
 }: SplitButtonProps) {
+  const { t } = useI18n();
   const [menuOpen, setMenuOpen] = useState(false);
   const isDisabled = disabled || loading;
 
   const containerRadius = size === 'sm' ? 'rounded-lg' : 'rounded-xl';
+  const segmentBase = `rounded-none border-0 bg-transparent bg-none shadow-none active:scale-100 disabled:opacity-100 ${SEGMENT_HOVER[variant]}`;
 
   return (
     <div
@@ -94,7 +108,7 @@ export function SplitButton({
         className={buttonClasses({
           variant,
           size,
-          className: 'rounded-none border-0 bg-transparent bg-none shadow-none active:scale-100',
+          className: segmentBase,
         })}
       >
         {loading ? (
@@ -110,19 +124,21 @@ export function SplitButton({
       <DropdownMenu
         items={items}
         disabled={isDisabled}
+        disableTriggerDimming
         placement={placement}
         widthClassName={menuWidth}
         onItemClick={onItemClick}
         onOpenChange={setMenuOpen}
+        className="flex h-full"
         trigger={
           <button
             type="button"
             disabled={isDisabled}
-            aria-label={`Tùy chọn khác cho ${label}`}
+            aria-label={moreOptionsAriaLabel ?? `${t('common.menu')}: ${label}`}
             className={buttonClasses({
               variant,
               size,
-              className: `h-full rounded-none border-0 bg-transparent bg-none shadow-none active:scale-100 ${TOGGLE_PADDING[size]}`,
+              className: `h-full ${segmentBase} ${TOGGLE_PADDING[size]}`,
             })}
           >
             <ChevronDown

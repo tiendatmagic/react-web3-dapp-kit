@@ -38,18 +38,26 @@ export function SearchInput({
   const { t } = useI18n();
   const id = useId();
   const timerRef = useRef<number | null>(null);
+  const onSearchRef = useRef(onSearch);
+  const didMountRef = useRef(false);
+  onSearchRef.current = onSearch;
 
   useEffect(() => {
-    if (!onSearch) return;
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    if (!onSearchRef.current) return;
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
+      timerRef.current = null;
     }
     if (debounceMs <= 0) {
-      onSearch(value);
+      onSearchRef.current(value);
       return;
     }
     timerRef.current = window.setTimeout(() => {
-      onSearch(value);
+      onSearchRef.current?.(value);
       timerRef.current = null;
     }, debounceMs);
     return () => {
@@ -58,14 +66,19 @@ export function SearchInput({
         timerRef.current = null;
       }
     };
-  }, [debounceMs, onSearch, value]);
+  }, [debounceMs, value]);
 
   function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === 'Escape' && value && clearable && !disabled) {
       e.preventDefault();
+      e.stopPropagation();
       onChange('');
-    } else if (e.key === 'Enter' && onSearch && !disabled) {
-      onSearch(value);
+    } else if (e.key === 'Enter' && onSearchRef.current && !disabled) {
+      if (timerRef.current !== null) {
+        window.clearTimeout(timerRef.current);
+        timerRef.current = null;
+      }
+      onSearchRef.current(value);
     }
   }
 

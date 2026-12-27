@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
 import { Button } from '@/shared/components/Button';
+import { TimePickerField } from '@/shared/components/TimePickerField';
 
 export interface DatePickerProps {
   value: Date | null;
@@ -10,6 +11,8 @@ export interface DatePickerProps {
   label?: string;
   placeholder?: string;
   enableTime?: boolean;
+  showPresets?: boolean;
+  placement?: 'auto' | 'top' | 'bottom';
   clearable?: boolean;
   disabled?: boolean;
   minDate?: Date;
@@ -18,6 +21,10 @@ export interface DatePickerProps {
 }
 
 type ViewMode = 'days' | 'months' | 'years';
+
+function isValidDate(d: Date | null | undefined): d is Date {
+  return d instanceof Date && !Number.isNaN(d.getTime());
+}
 
 function pad(n: number): string {
   return String(n).padStart(2, '0');
@@ -48,67 +55,14 @@ function formatDateDisplay(d: Date, enableTime: boolean): string {
   return enableTime ? `${datePart} ${pad(d.getHours())}:${pad(d.getMinutes())}` : datePart;
 }
 
-function TimeSegmentInput({
-  value,
-  max,
-  ariaLabel,
-  onChange,
-}: {
-  value: number;
-  max: number;
-  ariaLabel: string;
-  onChange: (val: number) => void;
-}) {
-  const [draft, setDraft] = useState(() => pad(value));
-  const [focused, setFocused] = useState(false);
-
-  useEffect(() => {
-    if (!focused) {
-      setDraft(pad(value));
-    }
-  }, [value, focused]);
-
-  function commit(raw: string) {
-    const parsed = Number.parseInt(raw, 10);
-    const clamped = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(max, parsed));
-    onChange(clamped);
-    setDraft(pad(clamped));
-  }
-
-  return (
-    <input
-      type="text"
-      inputMode="numeric"
-      maxLength={2}
-      aria-label={ariaLabel}
-      value={draft}
-      onFocus={(e) => {
-        setFocused(true);
-        e.currentTarget.select();
-      }}
-      onChange={(e) => {
-        const digits = e.target.value.replace(/\D/g, '').slice(0, 2);
-        setDraft(digits);
-        const parsed = Number.parseInt(digits, 10);
-        if (!Number.isNaN(parsed) && parsed >= 0 && parsed <= max) {
-          onChange(parsed);
-        }
-      }}
-      onBlur={() => {
-        setFocused(false);
-        commit(draft);
-      }}
-      className="h-8 w-12 rounded-lg border border-slate-200/60 bg-slate-100 text-center text-xs font-bold tabular-nums text-slate-800 outline-none focus:border-primary dark:border-slate-700/60 dark:bg-slate-950/60 dark:text-white"
-    />
-  );
-}
-
 export function DatePicker({
   value,
   onChange,
   label,
   placeholder,
   enableTime = false,
+  showPresets = false,
+  placement = 'auto',
   clearable = true,
   disabled = false,
   minDate,
@@ -116,12 +70,18 @@ export function DatePicker({
   className = '',
 }: DatePickerProps) {
   const { lang, t } = useI18n();
+  const safeValue = isValidDate(value) ? value : null;
   const [open, setOpen] = useState(false);
+  const [openTop, setOpenTop] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>('days');
-  const [cursorYear, setCursorYear] = useState(() => (value ?? new Date()).getFullYear());
-  const [cursorMonth, setCursorMonth] = useState(() => (value ?? new Date()).getMonth());
-  const [hour, setHour] = useState(() => (value ? value.getHours() : 0));
-  const [minute, setMinute] = useState(() => (value ? value.getMinutes() : 0));
+  const [cursorYear, setCursorYear] = useState(() => (safeValue ?? new Date()).getFullYear());
+  const [cursorMonth, setCursorMonth] = useState(() => (safeValue ?? new Date()).getMonth());
+  const [hour, setHour] = useState(() => (safeValue ? safeValue.getHours() : 0));
+  const [minute, setMinute] = useState(() => (safeValue ? safeValue.getMinutes() : 0));
+  const hourRef = useRef(hour);
+  const minuteRef = useRef(minute);
+  hourRef.current = hour;
+  minuteRef.current = minute;
   const [animDir, setAnimDir] = useState<'prev' | 'next' | null>(null);
   const [animKey, setAnimKey] = useState(0);
   const [popoverStyle, setPopoverStyle] = useState<CSSProperties>({});
@@ -139,6 +99,15 @@ export function DatePicker({
       t('date.wd_fri'),
       t('date.wd_sat'),
       t('date.wd_sun'),
+    ],
+    [t],
+  );
+  const presets = useMemo(
+    () => [
+      { id: 'today' as const, label: t('date.today') },
+      { id: 'yesterday' as const, label: t('date.yesterday') },
+      { id: 'last_7_days' as const, label: t('date.last_7_days') },
+      { id: 'last_30_days' as const, label: t('date.last_30_days') },
     ],
     [t],
   );
@@ -168,7 +137,7 @@ export function DatePicker({
     [yearBase],
   );
 
-  function updatePosition() {
+  const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
     const vw = window.innerWidth;
@@ -177,9 +146,12 @@ export function DatePicker({
     const gap = 6;
     const spaceBelow = vh - rect.bottom - gap - 12;
     const spaceAbove = rect.top - gap - 12;
-    const estHeight = enableTime ? 400 : 340;
-    const openTop = spaceBelow < estHeight && spaceAbove > spaceBelow;
-    const maxHeight = Math.max(220, openTop ? spaceAbove : spaceBelow);
+    const estHeight = (enableTime ? 405 : 340) + (showPresets ? 78 : 0);
+    const shouldOpenTop =
+      placement === 'top' ||
+      (placement === 'auto' && spaceBelow < estHeight && spaceAbove > spaceBelow);
+    const maxHeight = Math.max(220, shouldOpenTop ? spaceAbove : spaceBelow);
+    setOpenTop(shouldOpenTop);
     setPopoverStyle({
       position: 'fixed',
       zIndex: 85,
@@ -188,36 +160,57 @@ export function DatePicker({
       maxHeight: `${maxHeight}px`,
       overflowY: 'auto',
       left: `${Math.max(8, Math.min(rect.left, vw - width - 8))}px`,
-      ...(openTop ? { bottom: `${vh - rect.top + gap}px` } : { top: `${rect.bottom + gap}px` }),
+      ...(shouldOpenTop ? { bottom: `${vh - rect.top + gap}px` } : { top: `${rect.bottom + gap}px` }),
     });
-  }
+  }, [enableTime, placement, showPresets]);
+
+  useLayoutEffect(() => {
+    if (!open) return;
+    updatePosition();
+  }, [open, updatePosition]);
 
   useEffect(() => {
     if (!open) return;
-    const base = value ?? new Date();
+    const base = safeValue ?? new Date();
     setCursorYear(base.getFullYear());
     setCursorMonth(base.getMonth());
-    setHour(value ? value.getHours() : 0);
-    setMinute(value ? value.getMinutes() : 0);
+    const initHour = safeValue ? safeValue.getHours() : 0;
+    const initMinute = safeValue ? safeValue.getMinutes() : 0;
+    setHour(initHour);
+    setMinute(initMinute);
+    hourRef.current = initHour;
+    minuteRef.current = initMinute;
+    setAnimDir(null);
     setViewMode('days');
-    updatePosition();
 
     function handleOutside(e: MouseEvent) {
       const target = e.target as Node;
+      if (target instanceof Element && target.closest('[data-time-picker-popover="true"]')) {
+        return;
+      }
       if (!triggerRef.current?.contains(target) && !popoverRef.current?.contains(target)) {
         setOpen(false);
       }
     }
     function handleKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
+        if (document.querySelector('[data-time-picker-popover="true"]')) return;
         e.preventDefault();
         e.stopPropagation();
+        if (viewMode !== 'days') {
+          setViewMode('days');
+          return;
+        }
         setOpen(false);
         triggerRef.current?.focus();
       }
     }
     function handleScroll(e: Event) {
-      if (e.target instanceof Node && popoverRef.current?.contains(e.target)) {
+      if (
+        e.target instanceof Node &&
+        (popoverRef.current?.contains(e.target) ||
+          (e.target instanceof Element && e.target.closest('[data-time-picker-popover="true"]')))
+      ) {
         return;
       }
       updatePosition();
@@ -232,7 +225,7 @@ export function DatePicker({
       window.removeEventListener('resize', updatePosition);
       window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [open, enableTime]);
+  }, [open, updatePosition, viewMode]);
 
   function isDateDisabled(d: Date): boolean {
     const dayTs = startOfDay(d);
@@ -272,6 +265,26 @@ export function DatePicker({
     }
   }
 
+  function handlePreset(id: 'today' | 'yesterday' | 'last_7_days' | 'last_30_days') {
+    const today = new Date();
+    let target = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hourRef.current, minuteRef.current, 0, 0);
+    if (id === 'yesterday') target.setDate(target.getDate() - 1);
+    else if (id === 'last_7_days') target.setDate(target.getDate() - 6);
+    else if (id === 'last_30_days') target.setDate(target.getDate() - 29);
+
+    if (minDate && startOfDay(target) < startOfDay(minDate)) {
+      target = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate(), hourRef.current, minuteRef.current, 0, 0);
+    }
+    if (maxDate && startOfDay(target) > startOfDay(maxDate)) {
+      target = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), hourRef.current, minuteRef.current, 0, 0);
+    }
+    setCursorYear(target.getFullYear());
+    setCursorMonth(target.getMonth());
+    setViewMode('days');
+    onChange(target);
+    if (!enableTime) setOpen(false);
+  }
+
   function handlePickDay(day: Date) {
     if (isDateDisabled(day)) return;
     const next = new Date(day.getFullYear(), day.getMonth(), day.getDate(), hour, minute, 0, 0);
@@ -282,9 +295,9 @@ export function DatePicker({
   }
 
   function handleConfirmTime() {
-    if (!value) return;
-    const next = new Date(value);
-    next.setHours(hour, minute, 0, 0);
+    if (!safeValue) return;
+    const next = new Date(safeValue);
+    next.setHours(hourRef.current, minuteRef.current, 0, 0);
     onChange(next);
     setOpen(false);
   }
@@ -313,10 +326,10 @@ export function DatePicker({
             !value ? 'font-normal text-slate-400 dark:text-slate-500' : ''
           }`}
         >
-          {value ? formatDateDisplay(value, enableTime) : placeholder ?? t('date.select')}
+          {safeValue ? formatDateDisplay(safeValue, enableTime) : placeholder ?? t('date.select')}
         </span>
         <div className="ml-2 flex shrink-0 items-center gap-1.5">
-          {value && clearable && !disabled && (
+          {safeValue && clearable && !disabled && (
             <button
               type="button"
               onClick={(e) => {
@@ -338,8 +351,25 @@ export function DatePicker({
           <div
             ref={popoverRef}
             style={popoverStyle}
-            className="glass-popover animate-popover-in custom-scrollbar flex flex-col gap-3 overscroll-contain rounded-xl p-4 select-none"
+            className={`glass-popover custom-scrollbar flex flex-col gap-3 overscroll-contain rounded-xl p-4 select-none ${
+              openTop ? 'animate-popover-in-top' : 'animate-popover-in'
+            }`}
           >
+            {showPresets && (
+              <div className="grid grid-cols-2 gap-1.5 border-b border-slate-100 pb-3 dark:border-slate-800/60">
+                {presets.map((p) => (
+                  <button
+                    key={p.id}
+                    type="button"
+                    onClick={() => handlePreset(p.id)}
+                    className="cursor-pointer rounded-xl border border-slate-200/60 bg-slate-100 px-2 py-1.5 text-center text-xs font-semibold text-slate-600 transition-[background-color,transform,scale] duration-150 hover:text-primary active:scale-95 dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-300"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             <div className="flex items-center justify-between">
               <button
                 type="button"
@@ -496,24 +526,23 @@ export function DatePicker({
 
             {enableTime && (
               <div className="flex items-center justify-between gap-2 border-t border-slate-100 pt-3 dark:border-slate-800/60">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 dark:text-slate-400">
+                <div className="flex items-center gap-2 text-xs font-bold text-slate-500 dark:text-slate-400">
                   <Clock className="h-3.5 w-3.5 text-primary" strokeWidth={2} />
-                  <span>{t('date.hour')}:</span>
-                  <TimeSegmentInput
-                    value={hour}
-                    max={23}
-                    ariaLabel={t('date.hours_label')}
-                    onChange={setHour}
-                  />
-                  <span>:</span>
-                  <TimeSegmentInput
-                    value={minute}
-                    max={59}
-                    ariaLabel={t('date.minutes_label')}
-                    onChange={setMinute}
+                  <TimePickerField
+                    compact
+                    value={`${pad(hour)}:${pad(minute)}`}
+                    onChange={(next) => {
+                      const [hStr = '0', mStr = '0'] = next.split(':');
+                      const nh = Number.parseInt(hStr, 10) || 0;
+                      const nm = Number.parseInt(mStr, 10) || 0;
+                      hourRef.current = nh;
+                      minuteRef.current = nm;
+                      setHour(nh);
+                      setMinute(nm);
+                    }}
                   />
                 </div>
-                <Button variant="primary" size="sm" disabled={!value} onClick={handleConfirmTime}>
+                <Button variant="primary" size="sm" disabled={!safeValue} onClick={handleConfirmTime}>
                   {t('common.done')}
                 </Button>
               </div>

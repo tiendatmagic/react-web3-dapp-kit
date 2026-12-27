@@ -50,6 +50,7 @@ export {
   type SplitButtonVariant,
 } from './SplitButton';
 export { Card, type CardProps } from './Card';
+export { Carousel, type CarouselProps, type CarouselSlide } from './Carousel';
 export { Checkbox, type CheckboxProps } from './Checkbox';
 export { CodeBlock, type CodeBlockProps, type CodeFile } from './CodeBlock';
 export {
@@ -86,7 +87,13 @@ export {
   FileUpload,
   type FileUploadProps,
   type UploadFileItem,
+  type UploadFileStatus,
 } from './FileUpload';
+export {
+  ImageLightbox,
+  type ImageLightboxProps,
+  type LightboxImage,
+} from './ImageLightbox';
 export { Input, type InputProps } from './Input';
 export {
   InputOtp,
@@ -107,13 +114,26 @@ export {
 } from './PageHeroBanner';
 export { Pagination, type PaginationProps } from './Pagination';
 export {
+  Popconfirm,
+  type PopconfirmProps,
+  type PopconfirmVariant,
+} from './Popconfirm';
+export {
   Popover,
   type PopoverPlacement,
   type PopoverProps,
   type PopoverTrigger,
   type PopoverWidth,
 } from './Popover';
-export { ProgressBar, type ProgressBarProps } from './ProgressBar';
+export {
+  ProgressBar,
+  type ProgressBarProps,
+  type ProgressSegment,
+  type ProgressSize,
+  type ProgressType,
+  type ProgressValuePosition,
+  type ProgressVariant,
+} from './ProgressBar';
 export {
   QRCode,
   type QRCodeProps,
@@ -127,6 +147,12 @@ export {
   type QrMatrix,
 } from './qr-encoder';
 export { Radio, type RadioProps } from './Radio';
+export {
+  Rating,
+  type RatingColor,
+  type RatingProps,
+  type RatingSize,
+} from './Rating';
 export { Ripple, type RippleProps } from './Ripple';
 export {
   CountUpNumber,
@@ -171,3 +197,4 @@ export {
   type TimelineStatus,
 } from './Timeline';
 export { Tooltip, type TooltipPlacement, type TooltipProps } from './Tooltip';
+export { TreeView, type TreeNode, type TreeViewProps } from './TreeView';

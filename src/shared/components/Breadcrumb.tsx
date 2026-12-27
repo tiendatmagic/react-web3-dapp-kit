@@ -1,4 +1,4 @@
-import type { ReactNode, WheelEvent } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ChevronRight, Home } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
 
@@ -23,17 +23,29 @@ export function Breadcrumb({
   className = '',
 }: BreadcrumbProps) {
   const { t } = useI18n();
+  const navRef = useRef<HTMLElement>(null);
 
-  function handleWheel(e: WheelEvent<HTMLElement>) {
-    if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-      e.currentTarget.scrollLeft += e.deltaY;
+  useEffect(() => {
+    const el = navRef.current;
+    if (!el) return;
+    function handleWheel(e: WheelEvent) {
+      if (el && el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        const atStart = el.scrollLeft <= 0 && e.deltaY < 0;
+        const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 1 && e.deltaY > 0;
+        if (!atStart && !atEnd) {
+          e.preventDefault();
+          el.scrollLeft += e.deltaY;
+        }
+      }
     }
-  }
+    el.addEventListener('wheel', handleWheel, { passive: false });
+    return () => el.removeEventListener('wheel', handleWheel);
+  }, []);
 
   return (
     <nav
+      ref={navRef}
       aria-label={t('common.breadcrumb')}
-      onWheel={handleWheel}
       className={`custom-scrollbar flex max-w-full min-w-0 flex-nowrap items-center overflow-x-auto overscroll-x-contain pt-1 pb-1.5 text-sm font-bold whitespace-nowrap text-slate-500 select-none dark:text-slate-400 ${className}`.trim()}
     >
       {showHome &&
@@ -71,8 +83,10 @@ export function Breadcrumb({
                   onClick={
                     item.onClick
                       ? (e) => {
-                          e.preventDefault();
-                          item.onClick?.();
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                            e.preventDefault();
+                            item.onClick?.();
+                          }
                         }
                       : undefined
                   }

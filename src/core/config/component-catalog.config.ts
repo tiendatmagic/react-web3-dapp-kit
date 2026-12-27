@@ -420,6 +420,46 @@ const RAW_COMPONENT_CATALOG: readonly ComponentCatalogItem[] = [
     category: 'utility',
     keywords: ['scroll', 'reveal', 'animation', 'countup', 'counter', 'cuon'],
   },
+  {
+    slug: 'popconfirm',
+    route: '/components/popconfirm',
+    title: 'Popconfirm',
+    descKey: 'catalog.items.popconfirm',
+    category: 'feedback',
+    keywords: ['popconfirm', 'confirm', 'popover', 'delete', 'xac nhan'],
+  },
+  {
+    slug: 'rating',
+    route: '/components/rating',
+    title: 'Rating',
+    descKey: 'catalog.items.rating',
+    category: 'form',
+    keywords: ['rating', 'stars', 'score', 'review', 'danh gia', 'sao'],
+  },
+  {
+    slug: 'image-lightbox',
+    route: '/components/image-lightbox',
+    title: 'Image Lightbox',
+    descKey: 'catalog.items.image_lightbox',
+    category: 'utility',
+    keywords: ['lightbox', 'gallery', 'image', 'zoom', 'rotate', 'preview', 'anh'],
+  },
+  {
+    slug: 'tree-view',
+    route: '/components/tree-view',
+    title: 'Tree View',
+    descKey: 'catalog.items.tree_view',
+    category: 'data',
+    keywords: ['tree', 'hierarchy', 'folder', 'checkbox', 'cay thu muc'],
+  },
+  {
+    slug: 'carousel',
+    route: '/components/carousel',
+    title: 'Carousel',
+    descKey: 'catalog.items.carousel',
+    category: 'data',
+    keywords: ['carousel', 'slider', 'banner', 'swipe', 'autoplay', 'trinh chieu'],
+  },
 ];
 
 export const COMPONENT_CATALOG: readonly ComponentCatalogItem[] = [...RAW_COMPONENT_CATALOG].sort(

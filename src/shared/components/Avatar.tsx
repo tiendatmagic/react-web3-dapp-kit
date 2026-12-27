@@ -162,8 +162,9 @@ export function Avatar({
   className = '',
 }: AvatarProps) {
   if (avatars && avatars.length > 0) {
-    const visible = avatars.slice(0, max);
-    const extra = Math.max(0, avatars.length - max);
+    const safeMax = Math.max(0, max);
+    const visible = avatars.slice(0, safeMax);
+    const extra = Math.max(0, avatars.length - safeMax);
     const radiusCls = shape === 'circle' ? 'rounded-full' : SQUARE_RADIUS_CLASSES[size];
 
     return (

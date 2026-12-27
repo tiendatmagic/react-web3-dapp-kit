@@ -232,33 +232,39 @@ export function CommandPalette({
   useEffect(() => {
     function handleKeydown(event: KeyboardEvent) {
       if (typeof event.key !== 'string') return;
-      const isCmdK = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k';
+      if (event.isComposing || event.keyCode === 229) return;
+      const isCmdK =
+        (event.ctrlKey || event.metaKey) &&
+        !event.shiftKey &&
+        !event.altKey &&
+        event.key.toLowerCase() === 'k';
       if (enableGlobalShortcut && isCmdK) {
         if (paletteStack.length > 0 && !isTopMost()) return;
         event.preventDefault();
-        event.stopPropagation();
+        event.stopImmediatePropagation();
         setOpen(!openState);
         return;
       }
 
       if (!openState || !isTopMost()) return;
-      if (event.isComposing || event.keyCode === 229) return;
 
       if (event.key === 'Escape' && !event.defaultPrevented) {
         event.preventDefault();
+        event.stopPropagation();
         setOpen(false);
-      } else if (event.key === 'ArrowDown') {
+      } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
         event.preventDefault();
         if (filteredItems.length === 0) return;
-        const next = (activeIndex + 1) % filteredItems.length;
-        setActiveIndex(next);
-        scrollActiveIntoView(next);
-      } else if (event.key === 'ArrowUp') {
-        event.preventDefault();
-        if (filteredItems.length === 0) return;
-        const next = (activeIndex - 1 + filteredItems.length) % filteredItems.length;
-        setActiveIndex(next);
-        scrollActiveIntoView(next);
+        const step = event.key === 'ArrowDown' ? 1 : -1;
+        let next = activeIndex;
+        for (let i = 0; i < filteredItems.length; i += 1) {
+          next = (next + step + filteredItems.length) % filteredItems.length;
+          if (!filteredItems[next]?.disabled) {
+            setActiveIndex(next);
+            scrollActiveIntoView(next);
+            break;
+          }
+        }
       } else if (event.key === 'Enter') {
         const active = filteredItems[activeIndex];
         if (active && !active.disabled) {

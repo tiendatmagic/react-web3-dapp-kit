@@ -53,11 +53,17 @@ export function Radio<T extends string | number = string>({
         className="sr-only"
       />
 
-      {label || description ? (
+      {label || description || children ? (
         <span className="min-w-0 flex-1 text-xs sm:text-sm">
           {label && (
-            <span className="block font-semibold leading-tight text-slate-700 dark:text-slate-300">
-              {label}
+            <span className="flex flex-wrap items-center gap-1.5 font-semibold leading-tight text-slate-700 dark:text-slate-300">
+              <span>{label}</span>
+              {children}
+            </span>
+          )}
+          {!label && children && (
+            <span className="block font-semibold text-slate-700 dark:text-slate-300">
+              {children}
             </span>
           )}
           {description && (
@@ -65,10 +71,6 @@ export function Radio<T extends string | number = string>({
               {description}
             </span>
           )}
-        </span>
-      ) : children ? (
-        <span className="text-sm font-semibold text-slate-700 dark:text-slate-300">
-          {children}
         </span>
       ) : null}
     </label>

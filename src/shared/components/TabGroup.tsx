@@ -33,13 +33,15 @@ export function TabGroup<T extends string | number = string>({
   const [slider, setSlider] = useState({ left: 0, width: 0, ready: false, animated: false });
 
   const activeIndex = options.findIndex((o) => o.value === value);
+  const activeIndexRef = useRef(activeIndex);
+  activeIndexRef.current = activeIndex;
   const contentSignature = options
     .map((o) => `${String(o.value)}:${o.label}:${o.badge ?? ''}`)
     .join('|');
   const hasMeasuredRef = useRef(false);
 
   const measure = (animated: boolean) => {
-    const activeBtn = btnRefs.current[activeIndex];
+    const activeBtn = btnRefs.current[activeIndexRef.current];
     if (!activeBtn) {
       hasMeasuredRef.current = false;
       setSlider((prev) => ({ ...prev, ready: false }));
@@ -92,11 +94,18 @@ export function TabGroup<T extends string | number = string>({
   useEffect(() => {
     const el = containerRef.current;
     if (!el || typeof ResizeObserver === 'undefined') return;
-    const ro = new ResizeObserver(() => measure(false));
+    let first = true;
+    const ro = new ResizeObserver(() => {
+      if (first) {
+        first = false;
+        return;
+      }
+      measure(false);
+    });
     ro.observe(el);
     btnRefs.current.forEach((btn) => btn && ro.observe(btn));
     return () => ro.disconnect();
-  }, [activeIndex, contentSignature, size, flex]);
+  }, [contentSignature, size, flex]);
 
   const pillSizeClass =
     size === 'sm' ? 'h-7 rounded-md' : size === 'lg' ? 'h-[38px] rounded-[10px]' : 'h-8 rounded-lg';

@@ -50,6 +50,7 @@ export interface DropdownMenuProps {
   onCheckboxChange?: (item: DropdownMenuItem, checked: boolean) => void;
   onRadioChange?: (item: DropdownMenuItem, value: string | number) => void;
   onOpenChange?: (open: boolean) => void;
+  disableTriggerDimming?: boolean;
   className?: string;
 }
 
@@ -69,16 +70,25 @@ export function DropdownMenu({
   onCheckboxChange,
   onRadioChange,
   onOpenChange,
+  disableTriggerDimming = false,
   className = '',
 }: DropdownMenuProps) {
   const { t } = useI18n();
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const [openTop, setOpenTop] = useState(false);
+  const onOpenChangeRef = useRef(onOpenChange);
+  onOpenChangeRef.current = onOpenChange;
 
-  useEffect(() => {
-    onOpenChange?.(open);
-  }, [open, onOpenChange]);
+  const setMenuOpen = useCallback((next: boolean) => {
+    setOpen((prev) => {
+      if (prev === next) return prev;
+      onOpenChangeRef.current?.(next);
+      return next;
+    });
+  }, []);
+
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({
     position: 'fixed',
     zIndex: 85,
@@ -93,30 +103,39 @@ export function DropdownMenu({
     const gap = 6;
     const menuWidth = menuRef.current?.offsetWidth ?? 240;
     const menuHeight = menuRef.current?.offsetHeight ?? 260;
+    const vh = window.innerHeight;
+    const spaceBelow = vh - rect.bottom - gap - 12;
+    const spaceAbove = rect.top - gap - 12;
+    const preferTop = placement.startsWith('top');
+    const shouldOpenTop = preferTop
+      ? spaceAbove >= menuHeight || spaceAbove >= spaceBelow
+      : spaceBelow < menuHeight && spaceAbove > spaceBelow;
 
-    let top = placement.startsWith('top') ? rect.top - gap - menuHeight : rect.bottom + gap;
     let left = placement.endsWith('right') ? rect.right - menuWidth : rect.left;
-
-    if (top + menuHeight > window.innerHeight - 12 && rect.top - gap - menuHeight >= 12) {
-      top = rect.top - gap - menuHeight;
-    } else if (top < 12) {
-      top = rect.bottom + gap;
-    }
-
     left = Math.max(12, Math.min(left, window.innerWidth - menuWidth - 12));
+    setOpenTop(shouldOpenTop);
 
     setMenuStyle({
       position: 'fixed',
       zIndex: 85,
-      top,
       left,
-      maxHeight: Math.max(160, window.innerHeight - 24),
+      maxHeight: Math.max(160, shouldOpenTop ? spaceAbove : spaceBelow),
+      ...(shouldOpenTop
+        ? { bottom: vh - rect.top + gap }
+        : { top: rect.bottom + gap }),
     });
   }, [placement]);
 
   useLayoutEffect(() => {
     if (!open) return;
     updatePosition();
+  }, [open, items.length, updatePosition]);
+
+  useEffect(() => {
+    if (!open || typeof ResizeObserver === 'undefined' || !menuRef.current) return;
+    const ro = new ResizeObserver(() => updatePosition());
+    ro.observe(menuRef.current);
+    return () => ro.disconnect();
   }, [open, updatePosition]);
 
   useEffect(() => {
@@ -124,13 +143,15 @@ export function DropdownMenu({
     function onPointerDown(e: MouseEvent) {
       const target = e.target as Node;
       if (triggerRef.current?.contains(target) || menuRef.current?.contains(target)) return;
-      setOpen(false);
+      setMenuOpen(false);
     }
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape') {
         e.preventDefault();
         e.stopPropagation();
-        setOpen(false);
+        setMenuOpen(false);
+        const focusable = triggerRef.current?.querySelector('button, [role="button"]') as HTMLElement | null;
+        focusable?.focus();
       }
     }
     function onScroll(e: Event) {
@@ -147,7 +168,7 @@ export function DropdownMenu({
       window.removeEventListener('scroll', onScroll, true);
       window.removeEventListener('resize', updatePosition);
     };
-  }, [open, updatePosition]);
+  }, [open, setMenuOpen, updatePosition]);
 
   function handleSelect(item: DropdownMenuItem) {
     if (item.disabled) return;
@@ -157,29 +178,30 @@ export function DropdownMenu({
     }
     if (item.type === 'radio' && item.radioValue !== undefined) {
       onRadioChange?.(item, item.radioValue);
-      if (closeOnSelect) setOpen(false);
+      if (closeOnSelect) setMenuOpen(false);
       return;
     }
     item.action?.(item);
     onItemClick?.(item);
-    if (closeOnSelect) setOpen(false);
+    if (closeOnSelect) setMenuOpen(false);
   }
 
   return (
     <div ref={triggerRef} className={`inline-block ${className}`.trim()}>
       {trigger ? (
         <div
-          role="button"
-          tabIndex={disabled ? -1 : 0}
+          aria-haspopup="menu"
           aria-expanded={open}
-          onClick={() => !disabled && setOpen((prev) => !prev)}
+          onClick={() => !disabled && setMenuOpen(!open)}
           onKeyDown={(e) => {
             if (!disabled && (e.key === 'Enter' || e.key === ' ')) {
+              const target = e.target as HTMLElement;
+              if (target.closest('button, a')) return;
               e.preventDefault();
-              setOpen((prev) => !prev);
+              setMenuOpen(!open);
             }
           }}
-          className={disabled ? 'pointer-events-none opacity-50' : ''}
+          className={`h-full ${disabled && !disableTriggerDimming ? 'pointer-events-none opacity-50' : disabled ? 'pointer-events-none' : ''}`.trim()}
         >
           {trigger}
         </div>
@@ -188,8 +210,9 @@ export function DropdownMenu({
           variant={triggerVariant}
           size={triggerSize}
           disabled={disabled}
+          aria-haspopup="menu"
           aria-expanded={open}
-          onClick={() => setOpen((prev) => !prev)}
+          onClick={() => setMenuOpen(!open)}
         >
           {triggerText || t('common.menu')}
           <ChevronDown
@@ -207,7 +230,9 @@ export function DropdownMenu({
             ref={menuRef}
             role="menu"
             style={menuStyle}
-            className={`glass-popover animate-popover-in custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5 ${widthClassName}`}
+            className={`glass-popover custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5 ${
+              openTop ? 'animate-popover-in-top' : 'animate-popover-in'
+            } ${widthClassName}`}
           >
             {header && (
               <div className="mb-1 border-b border-slate-200/60 px-2.5 py-2 dark:border-slate-800/60">

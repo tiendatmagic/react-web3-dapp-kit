@@ -45,10 +45,14 @@ export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputPro
     const effectiveId = id ?? generatedId;
     const [showPassword, setShowPassword] = useState(false);
 
-    const inputType = !multiline ? (rest as InputHTMLAttributes<HTMLInputElement>).type : undefined;
+    const { type: rawType, ...restInput } = multiline
+      ? ({ type: undefined } as InputHTMLAttributes<HTMLInputElement>)
+      : (rest as InputHTMLAttributes<HTMLInputElement>);
+    const inputType = !multiline ? rawType : undefined;
     const isPassword = !multiline && inputType === 'password';
     const effectiveType = isPassword ? (showPassword ? 'text' : 'password') : inputType;
     const isInvalid = Boolean(error);
+    const messageId = error || hint ? `${effectiveId}-desc` : undefined;
     const errorClass = isInvalid
       ? '!border-rose-500 dark:!border-rose-500 focus:!border-rose-500 focus:!ring-rose-500/20'
       : '';
@@ -80,6 +84,7 @@ export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputPro
               ref={ref as React.Ref<HTMLTextAreaElement>}
               id={effectiveId}
               aria-invalid={isInvalid || undefined}
+              aria-describedby={messageId}
               className={`form-textarea ${prefixIcon ? 'pl-10' : ''} ${errorClass} ${className}`.trim()}
               {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
             />
@@ -87,12 +92,13 @@ export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputPro
             <input
               ref={ref as React.Ref<HTMLInputElement>}
               id={effectiveId}
+              {...restInput}
               type={effectiveType}
               aria-invalid={isInvalid || undefined}
+              aria-describedby={messageId}
               className={`form-input ${prefixIcon ? 'pl-10' : ''} ${
                 isPassword ? 'pr-11' : suffixIcon ? 'pr-16' : ''
               } ${errorClass} ${className}`.trim()}
-              {...(rest as InputHTMLAttributes<HTMLInputElement>)}
             />
           )}
 
@@ -122,9 +128,9 @@ export const Input = forwardRef<HTMLInputElement | HTMLTextAreaElement, InputPro
         </div>
 
         {error ? (
-          <p className="text-xs font-semibold text-rose-500">{error}</p>
+          <p id={messageId} className="text-xs font-semibold text-rose-500">{error}</p>
         ) : hint ? (
-          <p className="text-xs font-medium text-slate-400 dark:text-slate-500">{hint}</p>
+          <p id={messageId} className="text-xs font-medium text-slate-400 dark:text-slate-500">{hint}</p>
         ) : null}
       </div>
     );

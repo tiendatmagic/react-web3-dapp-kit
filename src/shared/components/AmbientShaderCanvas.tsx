@@ -73,7 +73,11 @@ function compileShader(gl: WebGLRenderingContext, type: number, source: string):
 export function AmbientShaderCanvas({ theme, className = '' }: AmbientShaderCanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const themeRef = useRef(theme === 'dark' ? 1 : 0);
-  const [useFallback, setUseFallback] = useState(false);
+  const [useFallback, setUseFallback] = useState(
+    () =>
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
 
   useEffect(() => {
     themeRef.current = theme === 'dark' ? 1 : 0;
@@ -206,7 +210,9 @@ export function AmbientShaderCanvas({ theme, className = '' }: AmbientShaderCanv
 
     const resizeObserver = new ResizeObserver(() => {
       resize();
-      drawFrame(performance.now());
+      if (isVisible && isTabVisible) {
+        drawFrame(performance.now());
+      }
     });
     resizeObserver.observe(canvas);
 

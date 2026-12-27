@@ -333,7 +333,7 @@ function encodeBytes(bytes: Uint8Array, version: number, level: QrErrorCorrectio
     }
   };
 
-  pushBits(0b0100, 4); // Byte mode
+  pushBits(0b0100, 4);
   pushBits(bytes.length, charCountBits);
   for (let i = 0; i < bytes.length; i++) {
     pushBits(bytes[i], 8);

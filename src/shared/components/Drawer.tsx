@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
 import { lockBodyScroll } from '@/core/utils/scroll-lock.utils';
-import { Button } from '@/shared/components/Button';
 
 export type DrawerPosition = 'right' | 'left' | 'bottom';
 export type DrawerSize = 'sm' | 'md' | 'lg' | 'full';
@@ -23,6 +22,20 @@ export interface DrawerProps {
 
 const EXIT_MS = 180;
 
+const SIDE_SIZE_CLASSES: Record<DrawerSize, string> = {
+  sm: 'w-full sm:w-80',
+  md: 'w-full sm:w-[440px]',
+  lg: 'w-full sm:w-[600px]',
+  full: 'w-full',
+};
+
+const BOTTOM_SIZE_CLASSES: Record<DrawerSize, string> = {
+  sm: 'max-w-md',
+  md: 'max-w-2xl',
+  lg: 'max-w-4xl',
+  full: 'max-w-none',
+};
+
 export function Drawer({
   open,
   onClose,
@@ -38,7 +51,18 @@ export function Drawer({
   const { t } = useI18n();
   const [mounted, setMounted] = useState(open);
   const [closing, setClosing] = useState(false);
+  const mountedRef = useRef(open);
   const timerRef = useRef<number | null>(null);
+  const onCloseRef = useRef(onClose);
+  const lastPositionRef = useRef<DrawerPosition>(position);
+  const lastSizeRef = useRef<DrawerSize>(size);
+
+  onCloseRef.current = onClose;
+
+  if (open) {
+    lastPositionRef.current = position;
+    lastSizeRef.current = size;
+  }
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -50,26 +74,30 @@ export function Drawer({
   useEffect(() => {
     if (open) {
       clearTimer();
+      mountedRef.current = true;
       setClosing(false);
       setMounted(true);
-    } else if (mounted) {
+    } else if (mountedRef.current) {
+      clearTimer();
       setClosing(true);
       timerRef.current = window.setTimeout(() => {
+        mountedRef.current = false;
         setMounted(false);
         setClosing(false);
         timerRef.current = null;
       }, EXIT_MS);
     }
     return clearTimer;
-  }, [clearTimer, mounted, open]);
+  }, [clearTimer, open]);
 
   useEffect(() => {
-    if (!mounted) return;
+    if (!open) return;
     const releaseScroll = lockBodyScroll();
 
     function handleKeyDown(e: KeyboardEvent) {
       if (e.key === 'Escape' && !e.defaultPrevented) {
-        onClose();
+        e.preventDefault();
+        onCloseRef.current();
       }
     }
 
@@ -78,36 +106,31 @@ export function Drawer({
       releaseScroll();
       document.removeEventListener('keydown', handleKeyDown);
     };
-  }, [mounted, onClose]);
+  }, [open]);
 
   if (!mounted) return null;
 
+  const activePosition = open ? position : lastPositionRef.current;
+  const activeSize = open ? size : lastSizeRef.current;
+
   const containerCls =
-    position === 'left'
+    activePosition === 'left'
       ? 'justify-start'
-      : position === 'bottom'
+      : activePosition === 'bottom'
         ? 'items-end justify-center'
         : 'justify-end';
 
   const sizeCls =
-    position === 'bottom'
-      ? 'max-h-[85vh] w-full max-w-2xl rounded-t-xl border-t'
-      : `${
-          size === 'sm'
-            ? 'w-full sm:w-80'
-            : size === 'lg'
-              ? 'w-full sm:w-[600px]'
-              : size === 'full'
-                ? 'w-full'
-                : 'w-full sm:w-[440px]'
-        } h-full ${position === 'left' ? 'border-r' : 'border-l'}`;
+    activePosition === 'bottom'
+      ? `max-h-[85vh] w-full ${BOTTOM_SIZE_CLASSES[activeSize]} rounded-t-xl border-t`
+      : `${SIDE_SIZE_CLASSES[activeSize]} h-full ${activePosition === 'left' ? 'border-r' : 'border-l'}`;
 
   const animName =
-    position === 'left'
+    activePosition === 'left'
       ? closing
         ? 'drawerLeftOut'
         : 'drawerLeftIn'
-      : position === 'bottom'
+      : activePosition === 'bottom'
         ? closing
           ? 'drawerBottomOut'
           : 'drawerBottomIn'
@@ -120,13 +143,16 @@ export function Drawer({
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Drawer'}
-      className={`fixed inset-0 z-[65] flex ${containerCls}`}
+      className={`fixed inset-0 z-[65] flex ${containerCls} ${
+        closing ? 'pointer-events-none' : ''
+      }`}
     >
       <div
-        className={`absolute inset-0 bg-black/40 ${
+        aria-hidden="true"
+        className={`drawer-backdrop absolute inset-0 bg-black/40 ${
           closing ? 'animate-modal-backdrop-out' : 'animate-modal-backdrop-in'
         }`}
-        onClick={closeOnBackdrop ? onClose : undefined}
+        onClick={closeOnBackdrop && !closing ? onClose : undefined}
       />
 
       <aside
@@ -135,9 +161,9 @@ export function Drawer({
             closing ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)'
           } forwards`,
         }}
-        className={`relative z-10 flex flex-col border-slate-200/70 bg-white shadow-xl dark:border-slate-800/70 dark:bg-slate-900 ${sizeCls} ${className}`.trim()}
+        className={`drawer-panel glass-dialog relative z-10 flex flex-col overflow-hidden border-slate-200/70 dark:border-slate-800/70 ${sizeCls} ${className}`.trim()}
       >
-        <div className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-200/60 px-5 py-4 dark:border-slate-800/60">
+        <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-4 dark:border-slate-800/60">
           <div className="min-w-0 space-y-0.5">
             {title && (
               <h2 className="truncate text-base font-extrabold text-slate-900 dark:text-white">
@@ -150,17 +176,17 @@ export function Drawer({
               </p>
             )}
           </div>
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            onClick={onClose}
+          <button
+            type="button"
+            onClick={closing ? undefined : onClose}
             aria-label={t('common.close')}
+            className="btn-close shrink-0"
           >
             <X className="h-4 w-4" strokeWidth={2.2} />
-          </Button>
+          </button>
         </div>
 
-        <div className="custom-scrollbar flex-1 overflow-y-auto px-5 py-4">
+        <div className="custom-scrollbar min-h-0 flex-1 overflow-y-auto px-5 py-4">
           {children}
         </div>
 

@@ -29,11 +29,12 @@ export function Pagination({
   className = '',
 }: PaginationProps) {
   const { t } = useI18n();
-  const totalPages = Math.max(1, Math.ceil(totalItems / Math.max(1, itemsPerPage)));
+  const safePerPage = Math.max(1, itemsPerPage);
+  const totalPages = Math.max(1, Math.ceil(totalItems / safePerPage));
   const safePage = Math.max(1, Math.min(currentPage, totalPages));
 
-  const startIndex = totalItems === 0 ? 0 : (safePage - 1) * itemsPerPage + 1;
-  const endIndex = Math.min(totalItems, safePage * itemsPerPage);
+  const startIndex = totalItems === 0 ? 0 : (safePage - 1) * safePerPage + 1;
+  const endIndex = Math.min(totalItems, safePage * safePerPage);
 
   const pagesArray = useMemo<(number | '...')[]>(() => {
     if (totalPages <= 7) {
@@ -148,7 +149,7 @@ export function Pagination({
               key={p}
               type="button"
               aria-current={safePage === p ? 'page' : undefined}
-              onClick={() => onPageChange(p)}
+              onClick={() => p !== safePage && onPageChange(p)}
               className={`flex h-8.5 w-8.5 min-w-[34px] shrink-0 items-center justify-center rounded-xl border text-xs select-none transition-[transform,scale,background-color,opacity] duration-200 active:scale-[0.98] ${
                 safePage === p
                   ? 'cursor-default border-transparent bg-primary font-extrabold text-white shadow-md shadow-primary/20'

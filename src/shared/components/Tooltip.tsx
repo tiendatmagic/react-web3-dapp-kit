@@ -65,7 +65,19 @@ export function Tooltip({
   }
 
   useEffect(() => {
-    return () => clearOpenTimer();
+    if (disabled || !content) {
+      clearOpenTimer();
+      setVisible(false);
+    }
+  }, [content, disabled]);
+
+  useEffect(() => {
+    return () => {
+      clearOpenTimer();
+      if (rafRef.current !== null) {
+        window.cancelAnimationFrame(rafRef.current);
+      }
+    };
   }, []);
 
   useLayoutEffect(() => {
@@ -129,13 +141,16 @@ export function Tooltip({
     if (rafRef.current !== null) {
       window.cancelAnimationFrame(rafRef.current);
     }
+    let innerRafId: number | null = null;
     rafRef.current = window.requestAnimationFrame(() => {
-      rafRef.current = null;
-      setStyle((prev) => ({
-        ...prev,
-        opacity: 1,
-        transform: 'scale(1)',
-      }));
+      innerRafId = window.requestAnimationFrame(() => {
+        rafRef.current = null;
+        setStyle((prev) => ({
+          ...prev,
+          opacity: 1,
+          transform: 'scale(1)',
+        }));
+      });
     });
 
     return () => {
@@ -143,8 +158,11 @@ export function Tooltip({
         window.cancelAnimationFrame(rafRef.current);
         rafRef.current = null;
       }
+      if (innerRafId !== null) {
+        window.cancelAnimationFrame(innerRafId);
+      }
     };
-  }, [visible, placement, content]);
+  }, [visible, placement]);
 
   useEffect(() => {
     if (!visible) return;

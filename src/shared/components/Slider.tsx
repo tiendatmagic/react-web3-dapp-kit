@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 
 export type SliderRangeValue = [number, number];
 
@@ -8,6 +8,7 @@ interface BaseSliderProps {
   step?: number;
   minGap?: number;
   marks?: boolean;
+  dragMode?: 'step' | 'smooth-snap';
   presets?: number[];
   showValueLabel?: boolean;
   valueLabelDisplay?: 'auto' | 'always';
@@ -32,7 +33,8 @@ export type SliderProps = BaseSliderProps &
   );
 
 function clamp(n: number, min: number, max: number): number {
-  return Math.min(max, Math.max(min, n));
+  const safeMax = Math.max(min, max);
+  return Math.min(safeMax, Math.max(min, n));
 }
 
 function snapValue(raw: number, min: number, max: number, step: number): number {
@@ -49,6 +51,7 @@ export function Slider(props: SliderProps) {
     step = 1,
     minGap = 0,
     marks = false,
+    dragMode = 'smooth-snap',
     presets,
     showValueLabel = true,
     valueLabelDisplay = 'auto',
@@ -63,59 +66,94 @@ export function Slider(props: SliderProps) {
   const [dragging, setDragging] = useState<'single' | 'start' | 'end' | null>(null);
   const [focused, setFocused] = useState<'single' | 'start' | 'end' | null>(null);
   const [hovered, setHovered] = useState<'single' | 'start' | 'end' | null>(null);
+  const [visualVal, setVisualVal] = useState<number | null>(null);
+  const [visualRange, setVisualRange] = useState<SliderRangeValue | null>(null);
 
   const safeSpan = Math.max(max - min, 0.0001);
   const toPercent = (val: number) => clamp(((val - min) / safeSpan) * 100, 0, 100);
 
-  const valueFromClientX = useCallback(
+  const rawFromClientX = useCallback(
     (clientX: number) => {
       const rect = trackRef.current?.getBoundingClientRect();
       if (!rect || rect.width <= 0) return min;
       const ratio = clamp((clientX - rect.left) / rect.width, 0, 1);
-      return snapValue(min + ratio * (max - min), min, max, step);
+      return min + ratio * (max - min);
     },
-    [max, min, step],
+    [max, min],
   );
 
-  const updateAtClientX = useCallback(
-    (clientX: number, thumb: 'single' | 'start' | 'end') => {
-      const next = valueFromClientX(clientX);
+  const commitAtClientX = useCallback(
+    (clientX: number, thumb: 'single' | 'start' | 'end', commitSnap: boolean) => {
+      const raw = rawFromClientX(clientX);
+      const snapped = snapValue(raw, min, max, step);
+      const useSmooth = dragMode === 'smooth-snap' && !commitSnap;
+
       if (props.range) {
         const [start, end] = props.value;
         if (thumb === 'start') {
-          props.onChange([Math.min(next, end - minGap), end]);
+          const clampedRaw = clamp(raw, min, end - minGap);
+          if (useSmooth) {
+            setVisualRange([clampedRaw, end]);
+          } else {
+            setVisualRange(null);
+            props.onChange([Math.min(snapped, end - minGap), end]);
+          }
         } else {
-          props.onChange([start, Math.max(next, start + minGap)]);
+          const clampedRaw = clamp(raw, start + minGap, max);
+          if (useSmooth) {
+            setVisualRange([start, clampedRaw]);
+          } else {
+            setVisualRange(null);
+            props.onChange([start, Math.max(snapped, start + minGap)]);
+          }
         }
       } else {
-        props.onChange(next);
+        if (useSmooth) {
+          setVisualVal(clamp(raw, min, max));
+        } else {
+          setVisualVal(null);
+          props.onChange(snapped);
+        }
       }
     },
-    [minGap, props, valueFromClientX],
+    [dragMode, max, min, minGap, props, rawFromClientX, step],
   );
 
   function handlePointerDown(e: PointerEvent<HTMLDivElement>) {
     if (disabled) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     e.preventDefault();
-    const clickVal = valueFromClientX(e.clientX);
+    const clickVal = rawFromClientX(e.clientX);
     let thumb: 'single' | 'start' | 'end' = 'single';
     if (props.range) {
       const [start, end] = props.value;
-      thumb = Math.abs(clickVal - start) <= Math.abs(clickVal - end) ? 'start' : 'end';
+      const distStart = Math.abs(clickVal - start);
+      const distEnd = Math.abs(clickVal - end);
+      if (distStart === distEnd) {
+        thumb = clickVal >= end ? 'end' : 'start';
+      } else {
+        thumb = distStart < distEnd ? 'start' : 'end';
+      }
     }
     activeThumbRef.current = thumb;
     setDragging(thumb);
     e.currentTarget.setPointerCapture(e.pointerId);
-    updateAtClientX(e.clientX, thumb);
+    commitAtClientX(e.clientX, thumb, dragMode === 'step');
   }
 
   function handlePointerMove(e: PointerEvent<HTMLDivElement>) {
     if (disabled || !activeThumbRef.current) return;
-    updateAtClientX(e.clientX, activeThumbRef.current);
+    commitAtClientX(e.clientX, activeThumbRef.current, dragMode === 'step');
   }
 
-  function handlePointerUp() {
+  function handlePointerUp(e: PointerEvent<HTMLDivElement>) {
+    const thumb = activeThumbRef.current;
     activeThumbRef.current = null;
+    if (thumb && dragMode === 'smooth-snap') {
+      commitAtClientX(e.clientX, thumb, true);
+    }
+    setVisualVal(null);
+    setVisualRange(null);
     setDragging(null);
   }
 
@@ -143,17 +181,36 @@ export function Slider(props: SliderProps) {
     }
   }
 
-  const singlePct = props.range ? 0 : toPercent(props.value);
-  const startPct = props.range ? toPercent(props.value[0]) : 0;
-  const endPct = props.range ? toPercent(props.value[1]) : singlePct;
+  const displaySingleVal = props.range ? 0 : (visualVal ?? props.value);
+  const displayRange: SliderRangeValue = props.range ? (visualRange ?? props.value) : [0, 0];
+  const singlePct = props.range ? 0 : toPercent(displaySingleVal);
+  const startPct = props.range ? toPercent(displayRange[0]) : 0;
+  const endPct = props.range ? toPercent(displayRange[1]) : singlePct;
+  const isDraggingAny = dragging !== null;
+
+  const markStops = useMemo(() => {
+    if (!marks) return [];
+    const safeStep = step > 0 ? step : 1;
+    const count = Math.floor((max - min) / safeStep);
+    if (count > 0 && count <= 40) {
+      return Array.from({ length: count + 1 }, (_, i) => clamp((i * safeStep) / safeSpan * 100, 0, 100));
+    }
+    return [0, 25, 50, 75, 100];
+  }, [marks, max, min, safeSpan, step]);
+
+  const tipEdgeClass = (pct: number) =>
+    pct <= 6 ? 'left-0 translate-x-0' : pct >= 94 ? 'right-0 translate-x-0' : 'left-1/2 -translate-x-1/2';
+
+  const rangeTooltipsMerged = props.range && endPct - startPct < 14;
+  const anyRangeActive =
+    valueLabelDisplay === 'always' || dragging !== null || focused !== null || hovered !== null;
+
   const showTip = (thumb: 'single' | 'start' | 'end') =>
     showValueLabel &&
     (valueLabelDisplay === 'always' ||
       dragging === thumb ||
       focused === thumb ||
       hovered === thumb);
-
-  const markStops = [0, 25, 50, 75, 100];
 
   return (
     <div className={`w-full space-y-2 ${disabled ? 'opacity-55' : ''} ${className}`.trim()}>
@@ -197,7 +254,9 @@ export function Slider(props: SliderProps) {
       >
         <div className="relative h-2 w-full rounded-full bg-slate-200 dark:bg-slate-800">
           <div
-            className="absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)]"
+            className={`absolute top-0 bottom-0 rounded-full bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] ${
+              isDraggingAny ? '' : 'transition-[left,width] duration-150 ease-out'
+            }`}
             style={{
               left: `${startPct}%`,
               width: `${Math.max(0, endPct - startPct)}%`,
@@ -205,20 +264,37 @@ export function Slider(props: SliderProps) {
           />
 
           {marks &&
-            markStops.map((pct) => (
-              <span
-                key={pct}
-                className="pointer-events-none absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80 dark:bg-slate-950/70"
-                style={{ left: `${pct}%` }}
-              />
-            ))}
+            markStops.map((pct, i) => {
+              const active = pct >= startPct - 0.1 && pct <= endPct + 0.1;
+              return (
+                <span
+                  key={i}
+                  className={`pointer-events-none absolute top-1/2 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full ${
+                    active ? 'bg-white/90 dark:bg-slate-950/80' : 'bg-slate-400/50 dark:bg-slate-600/70'
+                  }`}
+                  style={{ left: `${pct}%` }}
+                />
+              );
+            })}
         </div>
+
+        {props.range && showValueLabel && rangeTooltipsMerged && anyRangeActive && (
+          <span
+            style={{ left: `${(startPct + endPct) / 2}%` }}
+            className="pointer-events-none absolute bottom-full z-20 mb-1 -translate-x-1/2 rounded-lg bg-slate-900 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white shadow-md dark:bg-white dark:text-slate-900"
+          >
+            {formatValue(Math.round(snapValue(displayRange[0], min, max, step) * 1000) / 1000)} –{' '}
+            {formatValue(Math.round(snapValue(displayRange[1], min, max, step) * 1000) / 1000)}
+          </span>
+        )}
 
         {props.range ? (
           <>
             {(['start', 'end'] as const).map((thumb, idx) => {
               const val = props.value[idx];
               const pct = idx === 0 ? startPct : endPct;
+              const isActive = dragging === thumb || focused === thumb || hovered === thumb;
+              const tipVal = snapValue(displayRange[idx], min, max, step);
               return (
                 <div
                   key={thumb}
@@ -233,14 +309,26 @@ export function Slider(props: SliderProps) {
                   onBlur={() => setFocused((f) => (f === thumb ? null : f))}
                   onPointerEnter={() => setHovered(thumb)}
                   onPointerLeave={() => setHovered((h) => (h === thumb ? null : h))}
-                  className={`absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-white shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:bg-slate-900 ${
-                    dragging === thumb ? 'scale-110' : 'hover:scale-105'
-                  } transition-[transform,scale,box-shadow] duration-150`}
+                  className={`absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-white shadow-sm outline-none dark:bg-slate-900 ${
+                    isActive ? 'z-10' : 'z-0'
+                  } ${
+                    dragging === thumb
+                      ? 'scale-110 ring-[6px] ring-primary/20'
+                      : isActive
+                        ? 'scale-105 ring-4 ring-primary/15'
+                        : 'hover:scale-105'
+                  } ${
+                    isDraggingAny
+                      ? 'transition-[transform,scale,box-shadow] duration-150'
+                      : 'transition-[left,transform,scale,box-shadow] duration-150 ease-out'
+                  }`}
                   style={{ left: `${pct}%` }}
                 >
-                  {showTip(thumb) && (
-                    <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-lg bg-slate-900 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white shadow-md dark:bg-white dark:text-slate-900">
-                      {formatValue(val)}
+                  {!rangeTooltipsMerged && showTip(thumb) && (
+                    <span
+                      className={`pointer-events-none absolute bottom-full mb-2 rounded-lg bg-slate-900 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white shadow-md dark:bg-white dark:text-slate-900 ${tipEdgeClass(pct)}`}
+                    >
+                      {formatValue(tipVal)}
                     </span>
                   )}
                 </div>
@@ -260,14 +348,24 @@ export function Slider(props: SliderProps) {
             onBlur={() => setFocused((f) => (f === 'single' ? null : f))}
             onPointerEnter={() => setHovered('single')}
             onPointerLeave={() => setHovered((h) => (h === 'single' ? null : h))}
-            className={`absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-white shadow-sm outline-none focus-visible:ring-2 focus-visible:ring-primary/40 dark:bg-slate-900 ${
-              dragging === 'single' ? 'scale-110' : 'hover:scale-105'
-            } transition-[transform,scale,box-shadow] duration-150`}
+            className={`absolute top-1/2 h-5 w-5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-white shadow-sm outline-none dark:bg-slate-900 ${
+              dragging === 'single'
+                ? 'scale-110 ring-[6px] ring-primary/20'
+                : focused === 'single' || hovered === 'single'
+                  ? 'scale-105 ring-4 ring-primary/15'
+                  : 'hover:scale-105'
+            } ${
+              isDraggingAny
+                ? 'transition-[transform,scale,box-shadow] duration-150'
+                : 'transition-[left,transform,scale,box-shadow] duration-150 ease-out'
+            }`}
             style={{ left: `${singlePct}%` }}
           >
             {showTip('single') && (
-              <span className="pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-lg bg-slate-900 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white shadow-md dark:bg-white dark:text-slate-900">
-                {formatValue(props.value)}
+              <span
+                className={`pointer-events-none absolute bottom-full mb-2 rounded-lg bg-slate-900 px-2 py-0.5 text-[11px] font-bold whitespace-nowrap text-white shadow-md dark:bg-white dark:text-slate-900 ${tipEdgeClass(singlePct)}`}
+              >
+                {formatValue(snapValue(displaySingleVal, min, max, step))}
               </span>
             )}
           </div>

@@ -74,10 +74,10 @@ export function Alert({
   function handleClose() {
     if (closing) return;
     setClosing(true);
-    onClose?.();
     timerRef.current = window.setTimeout(() => {
       setHidden(true);
       timerRef.current = null;
+      onClose?.();
     }, 220);
   }
 

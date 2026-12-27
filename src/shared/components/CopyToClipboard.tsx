@@ -24,9 +24,12 @@ export function CopyToClipboard({
   const { t } = useI18n();
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
+  const mountedRef = useRef(true);
 
   useEffect(() => {
+    mountedRef.current = true;
     return () => {
+      mountedRef.current = false;
       if (timerRef.current !== null) {
         window.clearTimeout(timerRef.current);
       }
@@ -46,29 +49,36 @@ export function CopyToClipboard({
     }
 
     if (!ok) {
+      const prevActive = document.activeElement as HTMLElement | null;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.top = '0';
+      textarea.style.left = '0';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
       try {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.setAttribute('readonly', '');
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
+        textarea.focus();
         textarea.select();
+        textarea.setSelectionRange(0, text.length);
         ok = document.execCommand('copy');
-        document.body.removeChild(textarea);
       } catch {
         ok = false;
+      } finally {
+        document.body.removeChild(textarea);
+        prevActive?.focus();
       }
     }
 
-    if (!ok) return;
+    if (!ok || !mountedRef.current) return;
     setCopied(true);
     onCopy?.();
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
     }
     timerRef.current = window.setTimeout(() => {
-      setCopied(false);
+      if (mountedRef.current) setCopied(false);
       timerRef.current = null;
     }, 1800);
   }

@@ -19,6 +19,8 @@ export interface ConfirmModalProps {
   children?: ReactNode;
 }
 
+const noop = () => undefined;
+
 export function ConfirmModal({
   open,
   onClose,
@@ -38,7 +40,7 @@ export function ConfirmModal({
   return (
     <Modal
       open={open}
-      onClose={loading ? () => {} : onClose}
+      onClose={loading ? noop : onClose}
       size={size}
       showHeader={false}
       closeOnBackdrop={!loading}

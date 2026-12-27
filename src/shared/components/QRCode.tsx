@@ -73,38 +73,49 @@ export function QRCode({
 
   function handleDownload() {
     const svgEl = svgRef.current;
-    if (!svgEl) return;
-    const serializer = new XMLSerializer();
-    const svgString = serializer.serializeToString(svgEl);
-    const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
-    const url = URL.createObjectURL(svgBlob);
-    const img = new Image();
-    img.onload = () => {
-      const scale = 2;
-      const canvas = document.createElement('canvas');
-      canvas.width = size * scale;
-      canvas.height = size * scale;
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.fillStyle = bgColor;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const pngUrl = canvas.toDataURL('image/png');
-        const link = document.createElement('a');
-        link.href = pngUrl;
-        link.download = `${fileName}.png`;
-        link.click();
-      }
-      URL.revokeObjectURL(url);
-    };
-    img.src = url;
+    if (!svgEl || status !== 'active') return;
+    let url = '';
+    try {
+      const serializer = new XMLSerializer();
+      const svgString = serializer.serializeToString(svgEl);
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      url = URL.createObjectURL(svgBlob);
+      const img = new Image();
+      img.onload = () => {
+        try {
+          const scale = 2;
+          const canvas = document.createElement('canvas');
+          canvas.width = size * scale;
+          canvas.height = size * scale;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            const pngUrl = canvas.toDataURL('image/png');
+            const link = document.createElement('a');
+            link.href = pngUrl;
+            link.download = `${fileName}.png`;
+            link.click();
+          }
+        } finally {
+          URL.revokeObjectURL(url);
+        }
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+      };
+      img.src = url;
+    } catch {
+      if (url) URL.revokeObjectURL(url);
+    }
   }
 
   return (
     <div className={`inline-flex flex-col items-center gap-3 ${className}`.trim()}>
       <div
         className="relative inline-flex items-center justify-center overflow-hidden rounded-xl border border-slate-200/70 p-2.5 shadow-xs dark:border-slate-800/70"
-        style={{ backgroundColor: bgColor, width: size + 20, height: size + 20 }}
+        style={{ backgroundColor: bgColor, width: size + 22, height: size + 22 }}
       >
         {matrix ? (
           <svg
@@ -192,7 +203,7 @@ export function QRCode({
         </span>
       )}
 
-      {(downloadable || copyable) && matrix && (
+      {(downloadable || copyable) && matrix && status === 'active' && (
         <div className="flex items-center gap-2">
           {copyable && <CopyToClipboard text={value} size="sm" title={t('common.copy')} />}
           {downloadable && (

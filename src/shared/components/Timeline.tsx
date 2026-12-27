@@ -94,10 +94,22 @@ export function Timeline({
   function renderContent(item: TimelineItem, alignRight: boolean) {
     return (
       <div
+        role={clickable ? 'button' : undefined}
+        tabIndex={clickable ? 0 : undefined}
         onClick={clickable ? () => onItemClick?.(item) : undefined}
+        onKeyDown={
+          clickable
+            ? (e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onItemClick?.(item);
+                }
+              }
+            : undefined
+        }
         className={`min-w-0 rounded-xl transition-[transform,scale,background-color,box-shadow] duration-200 ${
           clickable
-            ? '-m-2.5 cursor-pointer p-2.5 hover:bg-slate-100/80 active:scale-[0.99] dark:hover:bg-slate-800/50'
+            ? '-m-2.5 cursor-pointer p-2.5 outline-none hover:bg-slate-100/80 focus-visible:ring-2 focus-visible:ring-primary/40 active:scale-[0.99] dark:hover:bg-slate-800/50'
             : ''
         } ${alignRight ? 'text-right' : ''}`}
       >

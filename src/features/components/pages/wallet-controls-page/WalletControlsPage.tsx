@@ -13,7 +13,7 @@ import type { ComponentDemoEntry } from '@/features/components/types';
 
 function WalletControlsDemo() {
   const { lang, t } = useI18n();
-  const { theme } = useTheme();
+  const { theme, themeMode } = useTheme();
   const activeChain = useActiveWalletChain();
 
   return (
@@ -78,20 +78,20 @@ function WalletControlsDemo() {
         <div className="flex items-start justify-between gap-3">
           <div>
             <h2 className="text-base font-bold text-slate-900 dark:text-white">
-              ThemeSwitcher (Light / Dark)
+              ThemeSwitcher (Light / System / Dark)
             </h2>
             <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-              Chuyển chế độ sáng/tối tức thì không bị trễ màu (theme-transition-disabled).
+              Pill trượt 3 chế độ theo OS prefers-color-scheme, đổi màu tức thì không bị trễ (theme-transition-disabled).
             </p>
           </div>
           <Badge variant={theme === 'dark' ? 'secondary' : 'warning'} size="sm">
-            {theme}
+            {themeMode} → {theme}
           </Badge>
         </div>
         <div className="flex items-center gap-3">
           <ThemeSwitcher />
           <span className="text-sm font-semibold text-slate-600 dark:text-slate-300">
-            Giao diện hiện tại: <strong className="text-primary">{theme}</strong>
+            Chế độ: <strong className="text-primary">{themeMode}</strong> ({theme})
           </span>
         </div>
       </Card>

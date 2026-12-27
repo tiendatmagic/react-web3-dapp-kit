@@ -675,6 +675,83 @@ function renderArtwork(slug: string) {
           </span>
         </div>
       );
+    case 'popconfirm':
+      return (
+        <div className="relative flex flex-col items-center gap-1.5">
+          <div className="w-32 space-y-2 rounded-xl border border-slate-200/80 bg-white p-2.5 shadow-md dark:border-slate-700 dark:bg-slate-900">
+            <div className="flex items-center gap-1.5">
+              <span className="h-3.5 w-3.5 rounded-md bg-rose-500/20" />
+              <span className="h-2 flex-1 rounded-full bg-slate-300 dark:bg-slate-600" />
+            </div>
+            <div className="flex justify-end gap-1">
+              <span className="h-3.5 w-7 rounded bg-slate-200 dark:bg-slate-700" />
+              <span className="h-3.5 w-7 rounded bg-rose-500" />
+            </div>
+          </div>
+          <span className="h-5 w-14 rounded-lg bg-rose-500/15 border border-rose-500/30" />
+        </div>
+      );
+    case 'rating':
+      return (
+        <div className="relative flex items-center gap-1.5">
+          {[1, 2, 3, 4, 5].map((n) => (
+            <span
+              key={n}
+              className={`h-6 w-6 rounded-md ${
+                n <= 4
+                  ? 'bg-amber-400 shadow-xs'
+                  : 'bg-slate-300/70 dark:bg-slate-700'
+              }`}
+              style={{
+                clipPath:
+                  'polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%)',
+              }}
+            />
+          ))}
+        </div>
+      );
+    case 'image-lightbox':
+      return (
+        <div className="relative flex w-44 flex-col items-center gap-2 rounded-xl bg-slate-900 p-2.5 shadow-md">
+          <div className="h-14 w-full rounded-lg bg-gradient-to-br from-[var(--color-primary)] to-[var(--color-secondary)] opacity-90" />
+          <div className="flex gap-1.5">
+            <span className="h-3 w-5 rounded border border-white/70 bg-white/30" />
+            <span className="h-3 w-5 rounded bg-white/15" />
+            <span className="h-3 w-5 rounded bg-white/15" />
+          </div>
+        </div>
+      );
+    case 'tree-view':
+      return (
+        <div className="relative w-40 space-y-1.5 rounded-xl border border-slate-200/80 bg-white p-3 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <div className="flex items-center gap-1.5">
+            <span className="h-2.5 w-2.5 rounded bg-[var(--color-primary)]/40" />
+            <span className="h-2 w-16 rounded-full bg-slate-400 dark:bg-slate-500" />
+          </div>
+          <div className="flex items-center gap-1.5 pl-4">
+            <span className="h-2.5 w-2.5 rounded bg-[var(--color-primary)]" />
+            <span className="h-2 w-14 rounded-full bg-[var(--color-primary)]/60" />
+          </div>
+          <div className="flex items-center gap-1.5 pl-4">
+            <span className="h-2.5 w-2.5 rounded bg-slate-200 dark:bg-slate-700" />
+            <span className="h-2 w-12 rounded-full bg-slate-300 dark:bg-slate-600" />
+          </div>
+        </div>
+      );
+    case 'carousel':
+      return (
+        <div className="relative flex h-20 w-44 flex-col justify-between overflow-hidden rounded-xl bg-gradient-to-r from-[var(--color-primary)] to-[var(--color-secondary)] p-3 shadow-md">
+          <div className="space-y-1.5">
+            <span className="block h-2 w-10 rounded-full bg-white/35" />
+            <span className="block h-2.5 w-24 rounded-full bg-white/85" />
+          </div>
+          <div className="flex items-center justify-center gap-1">
+            <span className="h-1.5 w-4 rounded-full bg-white" />
+            <span className="h-1.5 w-1.5 rounded-full bg-white/45" />
+            <span className="h-1.5 w-1.5 rounded-full bg-white/45" />
+          </div>
+        </div>
+      );
     default:
       return (
         <div className="relative h-14 w-28 rounded-xl border border-slate-200/80 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900" />
