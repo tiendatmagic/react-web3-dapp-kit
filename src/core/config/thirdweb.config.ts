@@ -27,6 +27,7 @@ export const supportedWallets: Wallet[] = [
   inAppWallet({
     auth: {
       options: ['google'],
+      mode: 'redirect',
     },
   }),
 ];
