@@ -1,9 +1,9 @@
 import { Menu, Search } from 'lucide-react';
-import { useActiveWalletChain } from 'thirdweb/react';
 import { APP_CONFIG } from '@/core/config/app.config';
 import { getChainLabel } from '@/core/config/chains.config';
 import { useCommandPalette } from '@/core/contexts/command-palette.context';
 import { useI18n } from '@/core/contexts/i18n.context';
+import { useNetwork } from '@/core/contexts/network.context';
 import { getChainColor } from '@/core/utils/blockchain.utils';
 import { ConnectWalletButton } from '@/shared/components/ConnectWalletButton';
 import { Kbd } from '@/shared/components/Kbd';
@@ -18,7 +18,7 @@ interface HeaderProps {
 export function Header({ onNavigate, onOpenMobileMenu }: HeaderProps) {
   const { t } = useI18n();
   const { open: openCommandPalette } = useCommandPalette();
-  const activeChain = useActiveWalletChain();
+  const { displayChainId } = useNetwork();
 
   return (
     <header className="sticky top-0 z-40 h-16 w-full border-b border-slate-200/50 sm:h-20 dark:border-slate-900/60">
@@ -58,15 +58,13 @@ export function Header({ onNavigate, onOpenMobileMenu }: HeaderProps) {
         </div>
 
         <div className="hidden min-w-0 flex-1 items-center lg:flex">
-          {activeChain && (
-            <div className="inline-flex max-w-full min-w-0 items-center gap-2 text-xs font-bold text-slate-600 select-none dark:text-slate-300">
-              <span
-                className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: getChainColor(activeChain.id) }}
-              />
-              <span className="truncate whitespace-nowrap">{getChainLabel(activeChain.id)}</span>
-            </div>
-          )}
+          <div className="inline-flex max-w-full min-w-0 items-center gap-2 text-xs font-bold text-slate-600 select-none dark:text-slate-300">
+            <span
+              className="h-2 w-2 shrink-0 rounded-full"
+              style={{ backgroundColor: getChainColor(displayChainId) }}
+            />
+            <span className="truncate whitespace-nowrap">{getChainLabel(displayChainId)}</span>
+          </div>
         </div>
 
         <div className="flex shrink-0 items-center gap-1 min-[380px]:gap-1.5 sm:gap-2.5">

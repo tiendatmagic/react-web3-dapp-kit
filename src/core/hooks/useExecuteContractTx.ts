@@ -11,9 +11,10 @@ import {
   useInvalidateBalances,
   useSwitchActiveWalletChain,
 } from 'thirdweb/react';
-import { DEFAULT_CHAIN, getConfiguredChain } from '@/core/config/chains.config';
+import { getConfiguredChain } from '@/core/config/chains.config';
 import { thirdwebClient } from '@/core/config/thirdweb.config';
 import { useI18n } from '@/core/contexts/i18n.context';
+import { useNetwork } from '@/core/contexts/network.context';
 import { useToast } from '@/core/contexts/toast.context';
 import { useTxModal } from '@/core/contexts/tx-modal.context';
 import { getExplorerName, getExplorerTxUrl } from '@/core/utils/blockchain.utils';
@@ -49,6 +50,7 @@ export interface ExecuteSignOptions {
 export function useExecuteContractTx() {
   const account = useActiveAccount();
   const activeChain = useActiveWalletChain();
+  const { selectedChain } = useNetwork();
   const invalidateBalances = useInvalidateBalances();
   const switchChain = useSwitchActiveWalletChain();
   const { t } = useI18n();
@@ -76,7 +78,7 @@ export function useExecuteContractTx() {
         inFlightRef.current = true;
         setIsPending(true);
 
-        const requestedChain = options?.chain ?? getConfiguredChain(activeChain?.id) ?? DEFAULT_CHAIN;
+        const requestedChain = options?.chain ?? selectedChain;
         const targetChain = getConfiguredChain(requestedChain.id) ?? requestedChain;
 
         if (activeChain?.id !== targetChain.id) {
@@ -184,7 +186,7 @@ export function useExecuteContractTx() {
         throw err;
       }
     },
-    [account, activeChain?.id, invalidateBalances, showToast, showTxModal, switchChain, t, updateToast, updateTxStatus],
+    [account, activeChain?.id, invalidateBalances, selectedChain, showToast, showTxModal, switchChain, t, updateToast, updateTxStatus],
   );
 
   const executeSign = useCallback(

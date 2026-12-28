@@ -3,18 +3,14 @@ import {
   ConnectButton,
   darkTheme,
   lightTheme,
-  useActiveWalletChain,
 } from "thirdweb/react";
-import {
-  DEFAULT_CHAIN,
-  SUPPORTED_CHAINS,
-  getConfiguredChain,
-} from "@/core/config/chains.config";
+import { SUPPORTED_CHAINS } from "@/core/config/chains.config";
 import {
   supportedWallets,
   thirdwebClient,
 } from "@/core/config/thirdweb.config";
 import { SUPPORTED_WALLET_TOKENS } from "@/core/config/tokens.config";
+import { useNetwork } from "@/core/contexts/network.context";
 import { useTheme } from "@/core/contexts/theme.context";
 import { useI18n } from "@/core/contexts/i18n.context";
 import { APP_CONFIG } from "@/core/config/app.config";
@@ -34,8 +30,7 @@ export function ConnectWalletButton({
 }: ConnectWalletButtonProps) {
   const { theme } = useTheme();
   const { lang, t } = useI18n();
-  const activeChain = useActiveWalletChain();
-  const targetChain = getConfiguredChain(activeChain?.id) ?? DEFAULT_CHAIN;
+  const { selectedChain: targetChain } = useNetwork();
 
   const thirdwebTheme = useMemo(() => {
     const sharedColors = {

@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, Globe } from 'lucide-react';
-import { useActiveWalletChain, useSwitchActiveWalletChain } from 'thirdweb/react';
 import { SUPPORTED_CHAINS, getChainLabel } from '@/core/config/chains.config';
 import { useI18n } from '@/core/contexts/i18n.context';
+import { useNetwork } from '@/core/contexts/network.context';
 import { useToast } from '@/core/contexts/toast.context';
 import { getChainColor } from '@/core/utils/blockchain.utils';
 import { formatWeb3Error } from '@/core/utils/web3-error.utils';
 import { Button } from '@/shared/components/Button';
 
-export function NetworkBadge() {
-  const activeChain = useActiveWalletChain();
-  const switchChain = useSwitchActiveWalletChain();
+export interface NetworkBadgeProps {
+  allowSelectWhenDisconnected?: boolean;
+}
+
+export function NetworkBadge({ allowSelectWhenDisconnected = true }: NetworkBadgeProps) {
+  const { displayChainId, isWalletConnected, isSupported, selectChain } = useNetwork();
   const { t } = useI18n();
   const { showToast } = useToast();
   const [open, setOpen] = useState(false);
@@ -40,20 +43,19 @@ export function NetworkBadge() {
     };
   }, [open]);
 
-  if (!activeChain) return null;
-
-  const isSupported = SUPPORTED_CHAINS.some((c) => c.id === activeChain.id);
+  if (!isWalletConnected && (!allowSelectWhenDisconnected || SUPPORTED_CHAINS.length <= 1)) {
+    return null;
+  }
 
   async function handleSelectChain(chainId: number) {
-    const target = SUPPORTED_CHAINS.find((c) => c.id === chainId);
-    if (!target || target.id === activeChain?.id) {
+    if (chainId === displayChainId) {
       setOpen(false);
       return;
     }
     const seq = ++switchSeqRef.current;
     try {
       setSwitchingId(chainId);
-      await switchChain(target);
+      await selectChain(chainId);
       if (switchSeqRef.current === seq) {
         setOpen(false);
       }
@@ -74,15 +76,22 @@ export function NetworkBadge() {
         variant={isSupported ? 'outline' : 'danger-light'}
         size="icon"
         onClick={() => setOpen((prev) => !prev)}
-        title={getChainLabel(activeChain.id)}
-        aria-label={getChainLabel(activeChain.id)}
+        title={getChainLabel(displayChainId)}
+        aria-label={getChainLabel(displayChainId)}
         aria-expanded={open}
-        className="h-8 w-8 shrink-0 p-0 min-[380px]:h-9 min-[380px]:w-9 sm:h-10 sm:w-10"
+        className="relative h-8 w-8 shrink-0 p-0 min-[380px]:h-9 min-[380px]:w-9 sm:h-10 sm:w-10"
       >
         {!isSupported ? (
           <AlertTriangle className="h-4 w-4 text-rose-500 min-[380px]:h-4.5 min-[380px]:w-4.5" strokeWidth={2} />
         ) : (
-          <Globe className="h-4 w-4 min-[380px]:h-4.5 min-[380px]:w-4.5 sm:h-5 sm:w-5" strokeWidth={2} />
+          <>
+            <Globe className="h-4 w-4 min-[380px]:h-4.5 min-[380px]:w-4.5 sm:h-5 sm:w-5" strokeWidth={2} />
+            <span
+              aria-hidden="true"
+              className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full ring-2 ring-white lg:hidden dark:ring-slate-900"
+              style={{ backgroundColor: getChainColor(displayChainId) }}
+            />
+          </>
         )}
       </Button>
 
@@ -93,7 +102,7 @@ export function NetworkBadge() {
           </p>
           <div role="listbox" className="space-y-0.5">
             {SUPPORTED_CHAINS.map((chain) => {
-              const active = chain.id === activeChain.id;
+              const active = chain.id === displayChainId;
               return (
                 <button
                   key={chain.id}

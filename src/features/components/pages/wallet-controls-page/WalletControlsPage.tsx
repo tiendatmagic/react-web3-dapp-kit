@@ -1,5 +1,5 @@
-import { useActiveWalletChain } from 'thirdweb/react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import { useNetwork } from '@/core/contexts/network.context';
 import { useTheme } from '@/core/contexts/theme.context';
 import {
   Badge,
@@ -14,7 +14,7 @@ import type { ComponentDemoEntry } from '@/features/components/types';
 function WalletControlsDemo() {
   const { lang, t } = useI18n();
   const { theme, themeMode } = useTheme();
-  const activeChain = useActiveWalletChain();
+  const { displayChainId, isWalletConnected } = useNetwork();
 
   return (
     <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -39,19 +39,16 @@ function WalletControlsDemo() {
             NetworkBadge (7 EVM Chains)
           </h2>
           <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">
-            Hiển thị nút chuyển mạng nhanh sau khi kết nối ví.
+            Hỗ trợ chọn mạng xem trước khi kết nối ví và chuyển mạng nhanh sau khi kết nối ví.
           </p>
         </div>
-        {activeChain ? (
-          <div className="flex items-center gap-3">
-            <NetworkBadge />
-            <Badge variant="success" size="sm">Chain ID: {activeChain.id}</Badge>
-          </div>
-        ) : (
-          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 px-3.5 py-2.5 text-xs font-semibold text-slate-500 dark:border-slate-700 dark:bg-slate-900/50 dark:text-slate-400">
-            Hãy kết nối ví ở thẻ bên cạnh để hiển thị và thử nghiệm NetworkBadge.
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <NetworkBadge />
+          <Badge variant="success" size="sm">Chain ID: {displayChainId}</Badge>
+          <Badge variant={isWalletConnected ? 'primary' : 'neutral'} size="sm">
+            {isWalletConnected ? 'Đã kết nối ví' : 'Chế độ xem trước khi kết nối'}
+          </Badge>
+        </div>
       </Card>
 
       <Card className="space-y-4">

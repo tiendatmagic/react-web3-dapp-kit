@@ -105,7 +105,7 @@ export { Kbd, type KbdProps } from './Kbd';
 export { KeyValueList, type KeyValueItem, type KeyValueListProps } from './KeyValueList';
 export { LanguageSelector } from './LanguageSelector';
 export { Modal, type ModalProps, type ModalSize } from './Modal';
-export { NetworkBadge } from './NetworkBadge';
+export { NetworkBadge, type NetworkBadgeProps } from './NetworkBadge';
 export { PageHeader, type PageHeaderProps } from './PageHeader';
 export {
   PageHeroBanner,
