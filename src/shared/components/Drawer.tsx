@@ -50,12 +50,11 @@ export function Drawer({
 }: DrawerProps) {
   const { t } = useI18n();
   const [mounted, setMounted] = useState(open);
-  const [visible, setVisible] = useState(open);
+  const [visible, setVisible] = useState(false);
   const mountedRef = useRef(open);
   const timerRef = useRef<number | null>(null);
-  const openRaf1Ref = useRef<number | null>(null);
-  const openRaf2Ref = useRef<number | null>(null);
   const openedAtRef = useRef<number>(0);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const lastPositionRef = useRef<DrawerPosition>(position);
   const lastSizeRef = useRef<DrawerSize>(size);
@@ -67,36 +66,21 @@ export function Drawer({
     lastSizeRef.current = size;
   }
 
-  const clearTimers = useCallback(() => {
+  const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
-    }
-    if (openRaf1Ref.current !== null) {
-      window.cancelAnimationFrame(openRaf1Ref.current);
-      openRaf1Ref.current = null;
-    }
-    if (openRaf2Ref.current !== null) {
-      window.cancelAnimationFrame(openRaf2Ref.current);
-      openRaf2Ref.current = null;
     }
   }, []);
 
   useEffect(() => {
     if (open) {
-      clearTimers();
+      clearTimer();
       openedAtRef.current = Date.now();
       mountedRef.current = true;
       setMounted(true);
-      openRaf1Ref.current = window.requestAnimationFrame(() => {
-        openRaf1Ref.current = null;
-        openRaf2Ref.current = window.requestAnimationFrame(() => {
-          openRaf2Ref.current = null;
-          setVisible(true);
-        });
-      });
     } else if (mountedRef.current) {
-      clearTimers();
+      clearTimer();
       setVisible(false);
       timerRef.current = window.setTimeout(() => {
         mountedRef.current = false;
@@ -104,8 +88,17 @@ export function Drawer({
         timerRef.current = null;
       }, EXIT_MS);
     }
-    return clearTimers;
-  }, [clearTimers, open]);
+    return clearTimer;
+  }, [clearTimer, open]);
+
+  useEffect(() => {
+    if (!mounted || !open) return;
+    void dialogRef.current?.offsetWidth;
+    const rafId = window.requestAnimationFrame(() => {
+      setVisible(true);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [mounted, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -157,6 +150,7 @@ export function Drawer({
 
   return createPortal(
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Drawer'}

@@ -46,30 +46,20 @@ export function Sidebar({
       return false;
     }
   });
-  const [drawerMounted, setDrawerMounted] = useState(false);
-  const [drawerVisible, setDrawerVisible] = useState(mobileOpen);
+  const [drawerMounted, setDrawerMounted] = useState(mobileOpen);
+  const [drawerVisible, setDrawerVisible] = useState(false);
   const mountedRef = useRef(mobileOpen);
   const closeTimerRef = useRef<number | null>(null);
-  const openRaf1Ref = useRef<number | null>(null);
-  const openRaf2Ref = useRef<number | null>(null);
   const openedAtRef = useRef<number>(0);
   const onMobileCloseRef = useRef(onMobileClose);
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const mobileDialogRef = useRef<HTMLDivElement>(null);
   onMobileCloseRef.current = onMobileClose;
 
-  const clearTimers = useCallback(() => {
+  const clearCloseTimer = useCallback(() => {
     if (closeTimerRef.current !== null) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
-    }
-    if (openRaf1Ref.current !== null) {
-      window.cancelAnimationFrame(openRaf1Ref.current);
-      openRaf1Ref.current = null;
-    }
-    if (openRaf2Ref.current !== null) {
-      window.cancelAnimationFrame(openRaf2Ref.current);
-      openRaf2Ref.current = null;
     }
   }, []);
 
@@ -87,19 +77,12 @@ export function Sidebar({
 
   useEffect(() => {
     if (mobileOpen) {
-      clearTimers();
+      clearCloseTimer();
       openedAtRef.current = Date.now();
       mountedRef.current = true;
       setDrawerMounted(true);
-      openRaf1Ref.current = window.requestAnimationFrame(() => {
-        openRaf1Ref.current = null;
-        openRaf2Ref.current = window.requestAnimationFrame(() => {
-          openRaf2Ref.current = null;
-          setDrawerVisible(true);
-        });
-      });
     } else if (mountedRef.current) {
-      clearTimers();
+      clearCloseTimer();
       setDrawerVisible(false);
       closeTimerRef.current = window.setTimeout(() => {
         mountedRef.current = false;
@@ -107,8 +90,17 @@ export function Sidebar({
         closeTimerRef.current = null;
       }, DRAWER_CLOSE_MS);
     }
-    return clearTimers;
-  }, [clearTimers, mobileOpen]);
+    return clearCloseTimer;
+  }, [clearCloseTimer, mobileOpen]);
+
+  useEffect(() => {
+    if (!drawerMounted || !mobileOpen) return;
+    void mobileDialogRef.current?.offsetWidth;
+    const rafId = window.requestAnimationFrame(() => {
+      setDrawerVisible(true);
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [drawerMounted, mobileOpen]);
 
   useEffect(() => {
     if (!drawerMounted) return;
