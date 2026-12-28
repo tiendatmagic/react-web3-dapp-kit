@@ -50,9 +50,11 @@ export function Drawer({
 }: DrawerProps) {
   const { t } = useI18n();
   const [mounted, setMounted] = useState(open);
-  const [closing, setClosing] = useState(false);
+  const [visible, setVisible] = useState(open);
   const mountedRef = useRef(open);
   const timerRef = useRef<number | null>(null);
+  const openRafRef = useRef<number | null>(null);
+  const openedAtRef = useRef<number>(0);
   const onCloseRef = useRef(onClose);
   const lastPositionRef = useRef<DrawerPosition>(position);
   const lastSizeRef = useRef<DrawerSize>(size);
@@ -64,31 +66,38 @@ export function Drawer({
     lastSizeRef.current = size;
   }
 
-  const clearTimer = useCallback(() => {
+  const clearTimers = useCallback(() => {
     if (timerRef.current !== null) {
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
+    }
+    if (openRafRef.current !== null) {
+      window.cancelAnimationFrame(openRafRef.current);
+      openRafRef.current = null;
     }
   }, []);
 
   useEffect(() => {
     if (open) {
-      clearTimer();
+      clearTimers();
+      openedAtRef.current = Date.now();
       mountedRef.current = true;
-      setClosing(false);
       setMounted(true);
+      openRafRef.current = window.requestAnimationFrame(() => {
+        openRafRef.current = null;
+        setVisible(true);
+      });
     } else if (mountedRef.current) {
-      clearTimer();
-      setClosing(true);
+      clearTimers();
+      setVisible(false);
       timerRef.current = window.setTimeout(() => {
         mountedRef.current = false;
         setMounted(false);
-        setClosing(false);
         timerRef.current = null;
       }, EXIT_MS);
     }
-    return clearTimer;
-  }, [clearTimer, open]);
+    return clearTimers;
+  }, [clearTimers, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -125,43 +134,42 @@ export function Drawer({
       ? `max-h-[85vh] w-full ${BOTTOM_SIZE_CLASSES[activeSize]} rounded-t-xl border-t`
       : `${SIDE_SIZE_CLASSES[activeSize]} h-full ${activePosition === 'left' ? 'border-r' : 'border-l'}`;
 
-  const animName =
+  const transformCls =
     activePosition === 'left'
-      ? closing
-        ? 'drawerLeftOut'
-        : 'drawerLeftIn'
+      ? visible
+        ? 'translate-x-0'
+        : '-translate-x-full'
       : activePosition === 'bottom'
-        ? closing
-          ? 'drawerBottomOut'
-          : 'drawerBottomIn'
-        : closing
-          ? 'drawerSlideOut'
-          : 'drawerSlideIn';
+        ? visible
+          ? 'translate-y-0'
+          : 'translate-y-full'
+        : visible
+          ? 'translate-x-0'
+          : 'translate-x-full';
 
   return createPortal(
     <div
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Drawer'}
-      className={`fixed inset-0 z-[65] flex ${containerCls} ${
-        closing ? 'pointer-events-none' : ''
+      className={`fixed inset-0 z-[100] flex ${containerCls} ${
+        visible ? '' : 'pointer-events-none'
       }`}
     >
       <div
         aria-hidden="true"
-        className={`drawer-backdrop absolute inset-0 bg-black/40 ${
-          closing ? 'animate-modal-backdrop-out' : 'animate-modal-backdrop-in'
+        className={`absolute inset-0 touch-manipulation bg-black/45 transition-opacity duration-200 ease-out ${
+          visible ? 'opacity-100' : 'opacity-0'
         }`}
-        onClick={closeOnBackdrop && !closing ? onClose : undefined}
+        onClick={() => {
+          if (!closeOnBackdrop || !visible) return;
+          if (Date.now() - openedAtRef.current < 180) return;
+          onClose();
+        }}
       />
 
       <aside
-        style={{
-          animation: `${animName} ${closing ? EXIT_MS : 220}ms ${
-            closing ? 'cubic-bezier(0.4, 0, 1, 1)' : 'cubic-bezier(0.16, 1, 0.3, 1)'
-          } forwards`,
-        }}
-        className={`drawer-panel glass-dialog relative z-10 flex flex-col overflow-hidden border-slate-200/70 dark:border-slate-800/70 ${sizeCls} ${className}`.trim()}
+        className={`relative z-10 flex flex-col overflow-hidden border-slate-200/70 bg-white shadow-2xl transition-transform duration-200 ease-out dark:border-slate-800/70 dark:bg-slate-950 ${sizeCls} ${transformCls} ${className}`.trim()}
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-4 dark:border-slate-800/60">
           <div className="min-w-0 space-y-0.5">
@@ -178,7 +186,7 @@ export function Drawer({
           </div>
           <button
             type="button"
-            onClick={closing ? undefined : onClose}
+            onClick={visible ? onClose : undefined}
             aria-label={t('common.close')}
             className="btn-close shrink-0"
           >

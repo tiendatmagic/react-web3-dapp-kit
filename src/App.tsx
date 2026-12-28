@@ -64,10 +64,15 @@ export function App() {
   useEffect(() => {
     function handlePopState() {
       setLocation(readLocation());
+      setMobileMenuOpen(false);
     }
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   useEffect(() => {
     function handleChordKeydown(event: KeyboardEvent) {
@@ -201,7 +206,7 @@ export function App() {
     : null;
 
   return (
-    <div className="flex min-h-screen w-full max-w-full overflow-x-clip">
+    <div className="flex min-h-screen w-full max-w-full">
       <Sidebar
         currentPath={currentPath}
         onNavigate={navigate}
@@ -212,7 +217,7 @@ export function App() {
       <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <Header onNavigate={navigate} onOpenMobileMenu={() => setMobileMenuOpen(true)} />
 
-        <main className="app-container flex-1 space-y-6 py-6 md:py-10">
+        <main className="app-container flex-1 space-y-6 overflow-x-clip py-6 md:py-10">
           {!isThirdwebConfigured && (
             <Alert type="warning" variant="accent" title={t('env_warning.title')}>
               <p className="text-xs leading-relaxed opacity-90">

@@ -24,13 +24,13 @@ export function Header({ onNavigate, onOpenMobileMenu }: HeaderProps) {
     <header className="sticky top-0 z-40 h-16 w-full border-b border-slate-200/50 sm:h-20 dark:border-slate-900/60">
       <div aria-hidden="true" className="glass-header pointer-events-none absolute inset-0" />
 
-      <div className="app-container relative flex h-full min-w-0 items-center justify-between gap-1.5 min-[380px]:gap-2 sm:gap-3">
+      <div className="app-container relative z-10 flex h-full min-w-0 items-center justify-between gap-1.5 min-[380px]:gap-2 sm:gap-3">
         <div className="flex shrink-0 items-center gap-1.5 min-[380px]:gap-2 sm:gap-3 lg:hidden">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label={t('nav.open_menu')}
-            className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200/60 bg-slate-100/80 text-slate-700 shadow-xs select-none transition-[transform,scale,background-color] duration-150 hover:bg-slate-200/80 active:scale-95 min-[380px]:h-9 min-[380px]:w-9 sm:h-10 sm:w-10 dark:border-slate-800/60 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800/80"
+            className="relative flex h-8 w-8 shrink-0 cursor-pointer touch-manipulation items-center justify-center rounded-xl border border-slate-200/60 bg-slate-100/80 text-slate-700 shadow-xs select-none transition-[transform,scale,background-color] duration-150 after:absolute after:-inset-1.5 after:content-[''] hover:bg-slate-200/80 active:scale-95 min-[380px]:h-9 min-[380px]:w-9 sm:h-10 sm:w-10 dark:border-slate-800/60 dark:bg-slate-900/80 dark:text-slate-200 dark:hover:bg-slate-800/80"
           >
             <Menu className="h-4 w-4 min-[380px]:h-5 min-[380px]:w-5" strokeWidth={2} />
           </button>
