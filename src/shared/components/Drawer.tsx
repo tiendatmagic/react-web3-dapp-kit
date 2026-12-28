@@ -20,7 +20,7 @@ export interface DrawerProps {
   className?: string;
 }
 
-const EXIT_MS = 180;
+const EXIT_MS = 200;
 
 const SIDE_SIZE_CLASSES: Record<DrawerSize, string> = {
   sm: 'w-full sm:w-80',
@@ -53,7 +53,8 @@ export function Drawer({
   const [visible, setVisible] = useState(open);
   const mountedRef = useRef(open);
   const timerRef = useRef<number | null>(null);
-  const openRafRef = useRef<number | null>(null);
+  const openRaf1Ref = useRef<number | null>(null);
+  const openRaf2Ref = useRef<number | null>(null);
   const openedAtRef = useRef<number>(0);
   const onCloseRef = useRef(onClose);
   const lastPositionRef = useRef<DrawerPosition>(position);
@@ -71,9 +72,13 @@ export function Drawer({
       window.clearTimeout(timerRef.current);
       timerRef.current = null;
     }
-    if (openRafRef.current !== null) {
-      window.cancelAnimationFrame(openRafRef.current);
-      openRafRef.current = null;
+    if (openRaf1Ref.current !== null) {
+      window.cancelAnimationFrame(openRaf1Ref.current);
+      openRaf1Ref.current = null;
+    }
+    if (openRaf2Ref.current !== null) {
+      window.cancelAnimationFrame(openRaf2Ref.current);
+      openRaf2Ref.current = null;
     }
   }, []);
 
@@ -83,9 +88,12 @@ export function Drawer({
       openedAtRef.current = Date.now();
       mountedRef.current = true;
       setMounted(true);
-      openRafRef.current = window.requestAnimationFrame(() => {
-        openRafRef.current = null;
-        setVisible(true);
+      openRaf1Ref.current = window.requestAnimationFrame(() => {
+        openRaf1Ref.current = null;
+        openRaf2Ref.current = window.requestAnimationFrame(() => {
+          openRaf2Ref.current = null;
+          setVisible(true);
+        });
       });
     } else if (mountedRef.current) {
       clearTimers();
@@ -158,8 +166,10 @@ export function Drawer({
     >
       <div
         aria-hidden="true"
-        className={`absolute inset-0 touch-manipulation bg-black/45 transition-opacity duration-200 ease-out ${
-          visible ? 'opacity-100' : 'opacity-0'
+        className={`absolute inset-0 touch-manipulation bg-black/45 transition-opacity ${
+          visible
+            ? 'opacity-100 duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
+            : 'opacity-0 duration-[180ms] ease-[cubic-bezier(0.4,0,1,1)]'
         }`}
         onClick={() => {
           if (!closeOnBackdrop || !visible) return;
@@ -169,7 +179,11 @@ export function Drawer({
       />
 
       <aside
-        className={`relative z-10 flex flex-col overflow-hidden border-slate-200/70 bg-white shadow-2xl transition-transform duration-200 ease-out dark:border-slate-800/70 dark:bg-slate-950 ${sizeCls} ${transformCls} ${className}`.trim()}
+        className={`relative z-10 flex flex-col overflow-hidden border-slate-200/70 bg-white shadow-2xl transition-transform dark:border-slate-800/70 dark:bg-slate-950 ${sizeCls} ${transformCls} ${
+          visible
+            ? 'duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
+            : 'duration-[180ms] ease-[cubic-bezier(0.4,0,1,1)]'
+        } ${className}`.trim()}
       >
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200/60 px-5 py-4 dark:border-slate-800/60">
           <div className="min-w-0 space-y-0.5">

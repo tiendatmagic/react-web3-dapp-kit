@@ -16,7 +16,7 @@ interface SidebarProps {
 }
 
 const STORAGE_KEY = 'rww_sidebar_collapsed';
-const DRAWER_CLOSE_MS = 180;
+const DRAWER_CLOSE_MS = 200;
 
 const NAV_ITEMS = [
   { id: 'home', path: '/', labelKey: 'nav.home', icon: Home },
@@ -50,7 +50,8 @@ export function Sidebar({
   const [drawerVisible, setDrawerVisible] = useState(mobileOpen);
   const mountedRef = useRef(mobileOpen);
   const closeTimerRef = useRef<number | null>(null);
-  const openRafRef = useRef<number | null>(null);
+  const openRaf1Ref = useRef<number | null>(null);
+  const openRaf2Ref = useRef<number | null>(null);
   const openedAtRef = useRef<number>(0);
   const onMobileCloseRef = useRef(onMobileClose);
   const previousFocusRef = useRef<HTMLElement | null>(null);
@@ -62,9 +63,13 @@ export function Sidebar({
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
     }
-    if (openRafRef.current !== null) {
-      window.cancelAnimationFrame(openRafRef.current);
-      openRafRef.current = null;
+    if (openRaf1Ref.current !== null) {
+      window.cancelAnimationFrame(openRaf1Ref.current);
+      openRaf1Ref.current = null;
+    }
+    if (openRaf2Ref.current !== null) {
+      window.cancelAnimationFrame(openRaf2Ref.current);
+      openRaf2Ref.current = null;
     }
   }, []);
 
@@ -86,9 +91,12 @@ export function Sidebar({
       openedAtRef.current = Date.now();
       mountedRef.current = true;
       setDrawerMounted(true);
-      openRafRef.current = window.requestAnimationFrame(() => {
-        openRafRef.current = null;
-        setDrawerVisible(true);
+      openRaf1Ref.current = window.requestAnimationFrame(() => {
+        openRaf1Ref.current = null;
+        openRaf2Ref.current = window.requestAnimationFrame(() => {
+          openRaf2Ref.current = null;
+          setDrawerVisible(true);
+        });
       });
     } else if (mountedRef.current) {
       clearTimers();
@@ -286,8 +294,10 @@ export function Sidebar({
           >
             <div
               aria-hidden="true"
-              className={`absolute inset-0 touch-manipulation bg-black/50 transition-opacity duration-200 ease-out ${
-                drawerVisible ? 'opacity-100' : 'opacity-0'
+              className={`absolute inset-0 touch-manipulation bg-black/50 transition-opacity ${
+                drawerVisible
+                  ? 'opacity-100 duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
+                  : 'opacity-0 duration-[180ms] ease-[cubic-bezier(0.4,0,1,1)]'
               }`}
               onClick={() => {
                 if (!drawerVisible) return;
@@ -297,8 +307,10 @@ export function Sidebar({
             />
 
             <aside
-              className={`absolute inset-y-0 left-0 flex h-full w-72 max-w-[80vw] flex-col border-r border-slate-200/60 bg-white shadow-2xl transition-transform duration-200 ease-out sm:w-80 dark:border-slate-900/70 dark:bg-slate-950 ${
-                drawerVisible ? 'translate-x-0' : '-translate-x-full'
+              className={`absolute inset-y-0 left-0 flex h-full w-72 max-w-[80vw] flex-col border-r border-slate-200/60 bg-white shadow-2xl transition-transform sm:w-80 dark:border-slate-900/70 dark:bg-slate-950 ${
+                drawerVisible
+                  ? 'translate-x-0 duration-[220ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
+                  : '-translate-x-full duration-[180ms] ease-[cubic-bezier(0.4,0,1,1)]'
               }`}
             >
               <a
