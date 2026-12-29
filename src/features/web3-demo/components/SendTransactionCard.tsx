@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { ExternalLink, Send } from 'lucide-react';
-import { isAddress, prepareTransaction, toWei } from 'thirdweb';
+import { prepareTransaction, toWei } from 'thirdweb';
 import { useActiveWalletChain } from 'thirdweb/react';
 import { DEFAULT_CHAIN, getConfiguredChain } from '@/core/config/chains.config';
 import { thirdwebClient } from '@/core/config/thirdweb.config';
@@ -10,6 +10,7 @@ import { useExecuteContractTx } from '@/core/hooks/useExecuteContractTx';
 import {
   getExplorerName,
   getExplorerTxUrl,
+  normalizeEvmAddress,
   shortAddress,
 } from '@/core/utils/blockchain.utils';
 import {
@@ -45,11 +46,11 @@ export function SendTransactionCard() {
     e.preventDefault();
     setError(null);
 
-    const trimmedRecipient = recipient.trim();
+    const normalizedRecipient = normalizeEvmAddress(recipient, { allowZero: false });
     const trimmedAmount = amount.trim();
     const parsedAmount = Number(trimmedAmount);
 
-    if (!isAddress(trimmedRecipient)) {
+    if (!normalizedRecipient) {
       setError(t('web3_demo.invalid_address'));
       return;
     }
@@ -65,7 +66,7 @@ export function SendTransactionCard() {
           prepareTransaction({
             client: thirdwebClient,
             chain: targetChain,
-            to: trimmedRecipient,
+            to: normalizedRecipient,
             value: toWei(trimmedAmount),
           }),
         {
@@ -73,12 +74,12 @@ export function SendTransactionCard() {
           title: t('web3_demo.send_title'),
           amount: trimmedAmount,
           symbol: nativeSymbol,
-          toAddress: trimmedRecipient,
+          toAddress: normalizedRecipient,
           onSubmitted: (hash) => {
             setLastTxHash(hash);
             setLastTxMeta({
               chainId: targetChain.id,
-              to: trimmedRecipient,
+              to: normalizedRecipient,
               amount: trimmedAmount,
               status: 'pending',
             });

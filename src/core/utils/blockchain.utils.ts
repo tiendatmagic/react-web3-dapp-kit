@@ -1,3 +1,31 @@
+import { getAddress } from 'thirdweb';
+
+export const ZERO_ADDRESS = '0x0000000000000000000000000000000000000000' as const;
+const EVM_ADDRESS_REGEX = /^0x[0-9a-fA-F]{40}$/i;
+
+export function isZeroAddress(address?: string | null): boolean {
+  return !!address && address.trim().toLowerCase() === ZERO_ADDRESS;
+}
+
+export function isValidEvmAddress(address?: string | null): address is `0x${string}` {
+  if (!address) return false;
+  return EVM_ADDRESS_REGEX.test(address.trim());
+}
+
+export function normalizeEvmAddress(
+  address?: string | null,
+  options?: { allowZero?: boolean },
+): `0x${string}` | null {
+  if (!address) return null;
+  const trimmed = address.trim();
+  if (!EVM_ADDRESS_REGEX.test(trimmed)) return null;
+  const normalizedLower = trimmed.toLowerCase();
+  if (options?.allowZero === false && normalizedLower === ZERO_ADDRESS) {
+    return null;
+  }
+  return getAddress(normalizedLower) as `0x${string}`;
+}
+
 export interface ChainMetadata {
   name: string;
   chainId: number;
