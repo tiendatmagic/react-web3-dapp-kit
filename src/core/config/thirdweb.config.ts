@@ -22,8 +22,6 @@ export const supportedWallets: Wallet[] = [
   createWallet('io.metamask'),
   createWallet('com.trustwallet.app'),
   createWallet('com.binance.wallet'),
-  createWallet('com.okex.wallet'),
-  createWallet('com.coinbase.wallet'),
   inAppWallet({
     auth: {
       options: ['google', 'github', 'facebook', 'telegram'],
