@@ -104,11 +104,11 @@
     "modal_title": "Kết nối React Web3 Wallet",
     "popular_networks": "Chọn mạng phổ biến",
     "not_connected_title": "Chưa kết nối ví",
-    "not_connected_desc": "Kết nối MetaMask, Trust Wallet, Binance Wallet, OKX Wallet, Coinbase Wallet hoặc Google để thử nghiệm các tính năng Web3.",
+    "not_connected_desc": "Kết nối MetaMask, Trust Wallet, Binance Wallet, Bitget Wallet, OKX Wallet hoặc tài khoản mạng xã hội (Google, GitHub, Facebook, Telegram) để thử nghiệm các tính năng Web3.",
     "copy_address": "Sao chép địa chỉ ví",
     "view_on": "Xem trên {explorer}",
     "loading": "Đang tải...",
-    "google_wallet": "Google / In-App Wallet"
+    "social_wallet": "Social / In-App Wallet"
   },
   "env_warning": {
     "title": "Chưa cấu hình VITE_THIRDWEB_CLIENT_ID",

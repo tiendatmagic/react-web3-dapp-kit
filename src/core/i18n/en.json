@@ -104,11 +104,11 @@
     "modal_title": "Connect to React Web3 Wallet",
     "popular_networks": "Popular networks",
     "not_connected_title": "Wallet not connected",
-    "not_connected_desc": "Connect MetaMask, Trust Wallet, Binance Wallet, OKX Wallet, Coinbase Wallet, or Google to test wallet features.",
+    "not_connected_desc": "Connect MetaMask, Trust Wallet, Binance Wallet, Bitget Wallet, OKX Wallet, or a social account (Google, GitHub, Facebook, Telegram) to test wallet features.",
     "copy_address": "Copy wallet address",
     "view_on": "View on {explorer}",
     "loading": "Loading...",
-    "google_wallet": "Google / In-App Wallet"
+    "social_wallet": "Social / In-App Wallet"
   },
   "env_warning": {
     "title": "VITE_THIRDWEB_CLIENT_ID is not configured",

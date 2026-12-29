@@ -35,9 +35,9 @@ import {
   buttonClasses,
 } from '@/shared/components';
 
-function formatWalletProvider(walletId?: string, googleLabel = 'Google / In-App Wallet'): string {
+function formatWalletProvider(walletId?: string, socialLabel = 'Social / In-App Wallet'): string {
   if (!walletId) return '—';
-  if (walletId === 'inApp') return googleLabel;
+  if (walletId === 'inApp') return socialLabel;
   return walletId;
 }
 
@@ -149,7 +149,7 @@ export function WalletInfoCard() {
           <div className="space-y-1">
             <span className="form-label">{t('web3_demo.wallet_type_label')}</span>
             <span className="block truncate text-sm font-extrabold text-slate-800 dark:text-slate-100">
-              {formatWalletProvider(activeWallet?.id, t('wallet.google_wallet'))}
+              {formatWalletProvider(activeWallet?.id, t('wallet.social_wallet'))}
             </span>
           </div>
         </div>
