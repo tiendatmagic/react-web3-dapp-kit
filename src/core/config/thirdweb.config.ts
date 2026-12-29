@@ -26,7 +26,7 @@ export const supportedWallets: Wallet[] = [
   createWallet('com.coinbase.wallet'),
   inAppWallet({
     auth: {
-      options: ['google'],
+      options: ['google', 'github', 'facebook', 'telegram'],
       mode: 'redirect',
     },
   }),
