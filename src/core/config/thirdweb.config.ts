@@ -26,7 +26,7 @@ export const supportedWallets: Wallet[] = [
   createWallet('com.okex.wallet'),
   inAppWallet({
     auth: {
-      options: ['google', 'github', 'facebook', 'telegram'],
+      options: ['google', 'github', 'facebook', 'telegram', 'apple', 'x'],
       mode: 'redirect',
     },
   }),
