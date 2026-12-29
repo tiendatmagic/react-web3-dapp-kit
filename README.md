@@ -1,4 +1,4 @@
-# React Web3 Wallet
+# React Web3 dApp Kit
 
 Reusable **Web3 dApp Starter Kit** built with **React 19**, **Vite 6**, **TypeScript**, **Tailwind CSS v4**, and **thirdweb v5**.
 

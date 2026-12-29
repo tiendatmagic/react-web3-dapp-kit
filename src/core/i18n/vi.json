@@ -101,7 +101,7 @@
   },
   "wallet": {
     "connect": "Kết nối ví",
-    "modal_title": "Kết nối React Web3 Wallet",
+    "modal_title": "Kết nối React Web3 dApp Kit",
     "popular_networks": "Chọn mạng phổ biến",
     "not_connected_title": "Chưa kết nối ví",
     "not_connected_desc": "Kết nối MetaMask, Trust Wallet, Binance Wallet, Bitget Wallet, OKX Wallet hoặc tài khoản mạng xã hội (Google, GitHub, Facebook, Telegram) để thử nghiệm các tính năng Web3.",
@@ -174,7 +174,7 @@
     "sign_subtitle": "Ký một đoạn tin nhắn bất kỳ bằng ví — không tốn phí gas.",
     "sign_input_label": "Nội dung tin nhắn",
     "sign_placeholder": "Nhập nội dung cần ký...",
-    "sign_default_message": "Xin chào từ React Web3 Wallet!",
+    "sign_default_message": "Xin chào từ React Web3 dApp Kit!",
     "sign_btn": "Ký tin nhắn",
     "signing_btn": "Đang chờ chữ ký...",
     "sign_empty_error": "Vui lòng nhập nội dung trước khi ký.",

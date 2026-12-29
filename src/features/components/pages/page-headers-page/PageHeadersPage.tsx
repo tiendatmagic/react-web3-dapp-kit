@@ -12,10 +12,10 @@ function PageHeadersDemo() {
   return (
     <div className="space-y-6">
       <PageHeroBanner
-        title="React Web3 Starter"
+        title="React Web3 dApp Kit"
         description="Bộ khung giao diện đa chuỗi tích hợp sẵn nền shader AmbientShaderCanvas chuyển động mượt mà."
         metrics={[
-          { key: 'components', label: 'Components', value: '52', sub: 'Dùng chung 100%' },
+          { key: 'components', label: 'Components', value: '61', sub: 'Dùng chung 100%' },
           { key: 'chains', label: 'EVM Chains', value: '7', sub: 'Mainnet & Testnet' },
           { key: 'languages', label: 'Languages', value: '2', sub: 'VI / EN Parity' },
         ]}
@@ -68,7 +68,7 @@ export function PageHeadersDemo() {
   return (
     <div className="space-y-6">
       <PageHeroBanner
-        title="React Web3 Starter"
+        title="React Web3 dApp Kit"
         description="Nền shader AmbientShaderCanvas chuyển động mượt mà."
         metrics={[{ key: 'chains', label: 'EVM Chains', value: '7', sub: 'Mainnet & Testnet' }]}
       />

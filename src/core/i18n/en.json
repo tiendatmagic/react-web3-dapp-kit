@@ -101,7 +101,7 @@
   },
   "wallet": {
     "connect": "Connect Wallet",
-    "modal_title": "Connect to React Web3 Wallet",
+    "modal_title": "Connect to React Web3 dApp Kit",
     "popular_networks": "Popular networks",
     "not_connected_title": "Wallet not connected",
     "not_connected_desc": "Connect MetaMask, Trust Wallet, Binance Wallet, Bitget Wallet, OKX Wallet, or a social account (Google, GitHub, Facebook, Telegram) to test wallet features.",
@@ -174,7 +174,7 @@
     "sign_subtitle": "Sign an arbitrary message with your wallet — zero gas fee.",
     "sign_input_label": "Message Content",
     "sign_placeholder": "Enter a message to sign...",
-    "sign_default_message": "Hello from React Web3 Wallet!",
+    "sign_default_message": "Hello from React Web3 dApp Kit!",
     "sign_btn": "Sign Message",
     "signing_btn": "Waiting for signature...",
     "sign_empty_error": "Please enter a message before signing.",

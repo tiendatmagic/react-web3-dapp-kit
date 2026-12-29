@@ -21,7 +21,7 @@ interface ThemeContextValue {
   setThemeMode: (mode: ThemeMode) => void;
 }
 
-const STORAGE_KEY = 'react-web3-wallet-theme-mode';
+const STORAGE_KEY = 'react-web3-dapp-kit-theme-mode';
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);
 
 function getSystemTheme(): Theme {

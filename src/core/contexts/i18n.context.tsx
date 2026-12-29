@@ -11,7 +11,7 @@ import en from '@/core/i18n/en.json';
 import vi from '@/core/i18n/vi.json';
 import type { SupportedLang, TranslationDictionary } from '@/core/i18n/i18n.types';
 
-const STORAGE_KEY = 'react-web3-wallet-lang';
+const STORAGE_KEY = 'react-web3-dapp-kit-lang';
 const DEFAULT_LANG: SupportedLang = 'en';
 
 const DICTIONARIES: Record<SupportedLang, TranslationDictionary> = {
