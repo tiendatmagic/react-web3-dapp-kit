@@ -104,6 +104,7 @@ export function ComponentDetailPage({ slug, onNavigate }: ComponentDetailPagePro
 
   return (
     <ComponentDocShell
+      key={slug}
       slug={slug}
       demoCode={code}
       demoFileName={fileName}

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Code2, Eye } from 'lucide-react';
 import { getCatalogNeighbors } from '@/core/config/component-catalog.config';
 import { useI18n } from '@/core/contexts/i18n.context';
+import { FADE_EXIT_MS, useAnimatedPresence } from '@/core/hooks/useAnimatedPresence';
 import {
   Breadcrumb,
   CodeBlock,
@@ -27,6 +28,7 @@ export function ComponentDocShell({
 }: ComponentDocShellProps) {
   const { t } = useI18n();
   const [activeView, setActiveView] = useState<'preview' | 'code'>('preview');
+  const codePresence = useAnimatedPresence(activeView === 'code', FADE_EXIT_MS);
 
   useEffect(() => {
     setActiveView('preview');
@@ -112,10 +114,23 @@ export function ComponentDocShell({
         )}
       </div>
 
-      <div className={activeView === 'code' ? 'hidden' : 'w-full'}>{children}</div>
+      <div
+        className={
+          codePresence.rendered ? 'hidden' : 'w-full animate-fade-in'
+        }
+      >
+        {children}
+      </div>
 
-      {activeView === 'code' && (
-        <section className="animate-fade-in">
+      {codePresence.rendered && (
+        <section
+          aria-hidden={codePresence.closing || undefined}
+          className={
+            codePresence.closing
+              ? 'animate-fade-out pointer-events-none'
+              : 'animate-fade-in'
+          }
+        >
           <CodeBlock
             code={demoCode}
             language="tsx"

@@ -10,6 +10,11 @@ import {
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown, Search, X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import {
+  POPOVER_EXIT_MS,
+  getPopoverMotionClass,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 
 export interface SelectOption<T extends string | number = string> {
   label: string;
@@ -61,6 +66,7 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
   const [openTop, setOpenTop] = useState(false);
   const [search, setSearch] = useState('');
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({});
+  const { rendered, closing } = useAnimatedPresence(open, POPOVER_EXIT_MS);
   const triggerRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -118,10 +124,13 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
   }, [open, updatePosition]);
 
   useEffect(() => {
-    if (!open) {
+    if (open || !rendered) {
       setSearch('');
-      return;
     }
+  }, [open, rendered]);
+
+  useEffect(() => {
+    if (!open) return;
     let focusTimer: number | null = null;
     if (showSearch) {
       focusTimer = window.setTimeout(() => searchRef.current?.focus(), 0);
@@ -215,15 +224,18 @@ export function Select<T extends string | number = string>(props: SelectProps<T>
         />
       </button>
 
-      {open &&
+      {rendered &&
         createPortal(
           <div
             ref={menuRef}
             role="listbox"
+            aria-hidden={closing || undefined}
+            data-state={closing ? 'closing' : 'open'}
             style={menuStyle}
-            className={`glass-popover flex flex-col overflow-hidden rounded-xl p-2 text-slate-800 select-none dark:text-slate-100 ${
-              openTop ? 'animate-popover-in-top' : 'animate-popover-in'
-            }`}
+            className={`glass-popover flex flex-col overflow-hidden rounded-xl p-2 text-slate-800 select-none dark:text-slate-100 ${getPopoverMotionClass(
+              openTop ? 'top' : 'bottom',
+              closing,
+            )}`}
           >
             {showSearch && (
               <div className="mb-1.5 flex h-9 shrink-0 items-center gap-2 rounded-[11px] border border-slate-200/50 bg-slate-100 px-3 transition-[box-shadow] duration-150 focus-within:!border-primary focus-within:ring-1 focus-within:ring-primary/20 dark:border-slate-800/60 dark:bg-slate-950/40">

@@ -7,6 +7,10 @@ import {
   type ReactNode,
 } from 'react';
 import { createPortal } from 'react-dom';
+import {
+  TOOLTIP_EXIT_MS,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 
 export type TooltipPlacement = 'top' | 'bottom' | 'left' | 'right';
 
@@ -32,6 +36,12 @@ export function Tooltip({
   const openTimerRef = useRef<number | null>(null);
   const rafRef = useRef<number | null>(null);
   const [visible, setVisible] = useState(false);
+  const { rendered, closing } = useAnimatedPresence(visible, TOOLTIP_EXIT_MS);
+  const lastContentRef = useRef<ReactNode>(content);
+  if (visible && content) {
+    lastContentRef.current = content;
+  }
+  const displayContent = closing ? (content || lastContentRef.current) : content;
   const [style, setStyle] = useState<CSSProperties>({
     position: 'fixed',
     zIndex: 95,
@@ -186,15 +196,18 @@ export function Tooltip({
       className={`inline-flex ${className}`.trim()}
     >
       {children}
-      {visible &&
+      {rendered &&
+        displayContent &&
         createPortal(
           <div
             ref={tipRef}
             role="tooltip"
-            style={style}
+            aria-hidden={closing || undefined}
+            data-state={closing ? 'closing' : 'open'}
+            style={closing ? { ...style, opacity: 0, transform: 'scale(0.95)' } : style}
             className="pointer-events-none flex items-center gap-1 rounded-lg border border-slate-800/80 bg-slate-950/95 px-2.5 py-1.5 text-[11px] font-bold whitespace-nowrap text-slate-100 shadow-lg shadow-black/25 select-none transition-[opacity,transform] duration-100 ease-out dark:border-slate-700/50 dark:bg-slate-900 dark:text-slate-200"
           >
-            {content}
+            {displayContent}
           </div>,
           document.body,
         )}

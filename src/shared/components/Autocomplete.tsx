@@ -13,6 +13,11 @@ import {
 import { createPortal } from 'react-dom';
 import { Loader2, Search, X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import {
+  POPOVER_EXIT_MS,
+  getPopoverMotionClass,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 import { Badge } from '@/shared/components/Badge';
 
 export interface AutocompleteOption {
@@ -84,6 +89,15 @@ export function Autocomplete({
   }, [filterLocally, options, value]);
 
   const shouldShow = open && value.trim().length >= minChars && !disabled;
+  const { rendered, closing } = useAnimatedPresence(shouldShow, POPOVER_EXIT_MS);
+  const lastFilteredRef = useRef(filtered);
+  const lastLoadingRef = useRef(loading);
+  if (shouldShow) {
+    lastFilteredRef.current = filtered;
+    lastLoadingRef.current = loading;
+  }
+  const displayFiltered = closing ? lastFilteredRef.current : filtered;
+  const displayLoading = closing ? lastLoadingRef.current : loading;
 
   useEffect(() => {
     if (disabled) setOpen(false);
@@ -256,27 +270,30 @@ export function Autocomplete({
 
       {error && <p className="text-xs font-semibold text-rose-500">{error}</p>}
 
-      {shouldShow &&
+      {rendered &&
         createPortal(
           <div
             ref={panelRef}
             role="listbox"
+            aria-hidden={closing || undefined}
+            data-state={closing ? 'closing' : 'open'}
             style={panelStyle}
-            className={`glass-popover custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5 ${
-              openUp ? 'animate-popover-in-top' : 'animate-popover-in'
-            }`}
+            className={`glass-popover custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5 ${getPopoverMotionClass(
+              openUp ? 'top' : 'bottom',
+              closing,
+            )}`}
           >
-            {loading ? (
+            {displayLoading ? (
               <div className="flex items-center justify-center gap-2 px-3 py-4 text-xs font-semibold text-slate-500">
                 <Loader2 className="h-4 w-4 animate-spin text-primary" strokeWidth={2} />
                 {t('wallet.loading')}
               </div>
-            ) : filtered.length === 0 ? (
+            ) : displayFiltered.length === 0 ? (
               <div className="px-3 py-4 text-center text-xs font-semibold text-slate-500">
                 {t('common.no_results')}
               </div>
             ) : (
-              filtered.map((opt, idx) => (
+              displayFiltered.map((opt, idx) => (
                 <button
                   key={String(opt.value)}
                   type="button"

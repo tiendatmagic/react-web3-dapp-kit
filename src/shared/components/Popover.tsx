@@ -10,6 +10,11 @@ import {
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import {
+  POPOVER_EXIT_MS,
+  getPopoverMotionClass,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 
 export type PopoverPlacement = 'top' | 'bottom' | 'left' | 'right';
 export type PopoverTrigger = 'click' | 'hover';
@@ -70,6 +75,7 @@ export function Popover({
 
   const isControlled = controlledOpen !== undefined;
   const open = isControlled ? controlledOpen : internalOpen;
+  const { rendered, closing } = useAnimatedPresence(open, POPOVER_EXIT_MS);
 
   const setOpen = useCallback(
     (next: boolean) => {
@@ -211,32 +217,29 @@ export function Popover({
     >
       {children}
 
-      {open &&
+      {rendered &&
         createPortal(
           <div
             ref={panelRef}
             role="dialog"
+            aria-hidden={closing || undefined}
+            data-state={closing ? 'closing' : 'open'}
             style={style}
             onMouseEnter={() => {
-              if (trigger === 'hover') clearHoverTimer();
+              if (trigger === 'hover' && !closing) clearHoverTimer();
             }}
             onMouseLeave={() => {
-              if (trigger === 'hover') {
+              if (trigger === 'hover' && !closing) {
                 clearHoverTimer();
                 hoverTimerRef.current = window.setTimeout(() => setOpen(false), 120);
               }
             }}
             onClick={(e) => e.stopPropagation()}
             aria-label={title || undefined}
-            className={`glass-popover custom-scrollbar overscroll-contain rounded-xl p-4 text-slate-800 dark:text-slate-100 ${
-              resolvedPlacement === 'top'
-                ? 'animate-popover-in-top'
-                : resolvedPlacement === 'left'
-                  ? 'animate-popover-in-left'
-                  : resolvedPlacement === 'right'
-                    ? 'animate-popover-in-right'
-                    : 'animate-popover-in'
-            } ${WIDTH_CLASSES[width]}`}
+            className={`glass-popover custom-scrollbar overscroll-contain rounded-xl p-4 text-slate-800 dark:text-slate-100 ${getPopoverMotionClass(
+              resolvedPlacement,
+              closing,
+            )} ${WIDTH_CLASSES[width]}`}
           >
             {(title || description || showClose) && (
               <div className="mb-2 flex items-start justify-between gap-2">

@@ -459,6 +459,8 @@ export function CodeBlock({
   const [isCollapsed, setIsCollapsed] = useState(collapsible);
   const copiedTimerRef = useRef<number | null>(null);
   const mountedRef = useRef(true);
+  const codeContentRef = useRef<HTMLDivElement>(null);
+  const [contentHeight, setContentHeight] = useState(0);
 
   useEffect(() => {
     setIsWrapped(wrapLines);
@@ -512,6 +514,31 @@ export function CodeBlock({
       };
     });
   }, [currentCode, currentLanguage, activeHighlights]);
+
+  useEffect(() => {
+    if (!collapsible) return;
+    const el = codeContentRef.current;
+    if (!el) return;
+    const measure = () => setContentHeight(el.scrollHeight);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [collapsible, currentCode, isWrapped, safeActiveIndex]);
+
+  const parsedMaxHeight = useMemo(() => {
+    const match = /^(\d+(?:\.\d+)?)px$/i.exec(maxHeight.trim());
+    return match ? Number.parseFloat(match[1]) : null;
+  }, [maxHeight]);
+
+  const collapsedHeight = contentHeight > 0 ? Math.min(140, contentHeight) : 140;
+  const expandedHeight =
+    contentHeight > 0
+      ? parsedMaxHeight !== null
+        ? Math.min(contentHeight, parsedMaxHeight)
+        : contentHeight
+      : null;
 
   function triggerCopied() {
     if (!mountedRef.current) return;
@@ -639,12 +666,27 @@ export function CodeBlock({
       </div>
 
       <div
-        className={`relative overflow-auto font-mono text-xs leading-relaxed ${
+        className={`relative font-mono text-xs leading-relaxed ${
+          collapsible
+            ? 'transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]'
+            : ''
+        } ${collapsible && isCollapsed ? 'overflow-hidden' : 'overflow-auto'} ${
           isWrapped ? 'whitespace-pre-wrap break-words' : 'whitespace-pre'
         }`}
-        style={{ maxHeight: isCollapsed ? '140px' : maxHeight }}
+        style={
+          collapsible
+            ? {
+                height: isCollapsed
+                  ? `${collapsedHeight}px`
+                  : expandedHeight !== null
+                    ? `${expandedHeight}px`
+                    : maxHeight,
+                maxHeight: isCollapsed ? '140px' : maxHeight,
+              }
+            : { maxHeight }
+        }
       >
-        <div className={`py-3 ${!isWrapped ? 'min-w-max' : ''}`}>
+        <div ref={codeContentRef} className={`py-3 ${!isWrapped ? 'min-w-max' : ''}`}>
           {lineList.map((line) => (
             <div
               key={line.number}

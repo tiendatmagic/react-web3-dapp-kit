@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, Globe } from 'lucide-react';
 import { SUPPORTED_CHAINS, getChainLabel } from '@/core/config/chains.config';
 import { useI18n } from '@/core/contexts/i18n.context';
+import {
+  POPOVER_EXIT_MS,
+  getPopoverMotionClass,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 import { useNetwork } from '@/core/contexts/network.context';
 import { useToast } from '@/core/contexts/toast.context';
 import { getChainColor } from '@/core/utils/blockchain.utils';
@@ -17,6 +22,7 @@ export function NetworkBadge({ allowSelectWhenDisconnected = true }: NetworkBadg
   const { t } = useI18n();
   const { showToast } = useToast();
   const [open, setOpen] = useState(false);
+  const { rendered, closing } = useAnimatedPresence(open, POPOVER_EXIT_MS);
   const [switchingId, setSwitchingId] = useState<number | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const switchSeqRef = useRef(0);
@@ -95,8 +101,15 @@ export function NetworkBadge({ allowSelectWhenDisconnected = true }: NetworkBadg
         )}
       </Button>
 
-      {open && (
-        <div className="glass-popover animate-popover-in custom-scrollbar overscroll-contain absolute -right-20 z-50 mt-2 max-h-80 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-1.5 sm:right-0">
+      {rendered && (
+        <div
+          aria-hidden={closing || undefined}
+          data-state={closing ? 'closing' : 'open'}
+          className={`glass-popover custom-scrollbar overscroll-contain absolute -right-20 z-50 mt-2 max-h-80 w-64 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl p-1.5 sm:right-0 ${getPopoverMotionClass(
+            'bottom',
+            closing,
+          )}`}
+        >
           <p className="form-label px-2.5 py-1.5">
             {t('wallet.popular_networks')}
           </p>

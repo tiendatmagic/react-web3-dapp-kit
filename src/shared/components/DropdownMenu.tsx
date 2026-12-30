@@ -10,6 +10,11 @@ import {
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import {
+  POPOVER_EXIT_MS,
+  getPopoverMotionClass,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 import { Badge, type BadgeVariant } from '@/shared/components/Badge';
 import { Button, type ButtonSize, type ButtonVariant } from '@/shared/components/Button';
 
@@ -77,16 +82,18 @@ export function DropdownMenu({
   const triggerRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
+  const openRef = useRef(false);
   const [openTop, setOpenTop] = useState(false);
+  const { rendered, closing } = useAnimatedPresence(open, POPOVER_EXIT_MS);
   const onOpenChangeRef = useRef(onOpenChange);
   onOpenChangeRef.current = onOpenChange;
+  openRef.current = open;
 
   const setMenuOpen = useCallback((next: boolean) => {
-    setOpen((prev) => {
-      if (prev === next) return prev;
-      onOpenChangeRef.current?.(next);
-      return next;
-    });
+    if (openRef.current === next) return;
+    openRef.current = next;
+    setOpen(next);
+    onOpenChangeRef.current?.(next);
   }, []);
 
   const [menuStyle, setMenuStyle] = useState<CSSProperties>({
@@ -224,15 +231,18 @@ export function DropdownMenu({
         </Button>
       )}
 
-      {open &&
+      {rendered &&
         createPortal(
           <div
             ref={menuRef}
             role="menu"
+            aria-hidden={closing || undefined}
+            data-state={closing ? 'closing' : 'open'}
             style={menuStyle}
-            className={`glass-popover custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5 ${
-              openTop ? 'animate-popover-in-top' : 'animate-popover-in'
-            } ${widthClassName}`}
+            className={`glass-popover custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5 ${getPopoverMotionClass(
+              openTop ? 'top' : 'bottom',
+              closing,
+            )} ${widthClassName}`}
           >
             {header && (
               <div className="mb-1 border-b border-slate-200/60 px-2.5 py-2 dark:border-slate-800/60">

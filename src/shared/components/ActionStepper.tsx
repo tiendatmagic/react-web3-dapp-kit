@@ -93,17 +93,44 @@ function DetailedStepNode({
       <div
         className={`relative z-10 flex h-10 w-10 transform-gpu items-center justify-center rounded-full text-sm font-extrabold shadow-xs select-none transition-[transform,scale,box-shadow,background-color] duration-250 ease-[cubic-bezier(0.22,1,0.36,1)] ${circleCls}`}
       >
-        {state === 'done' ? (
-          <Check className="animate-icon-pop-in h-5 w-5 text-white" strokeWidth={3} />
-        ) : state === 'error' ? (
-          <X className="animate-icon-pop-in h-5 w-5 text-white" strokeWidth={3} />
-        ) : state === 'loading' ? (
+        <span
+          aria-hidden={state !== 'done'}
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-[transform,scale,opacity] duration-200 ease-[cubic-bezier(0.34,1.35,0.64,1)] ${
+            state === 'done' ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
+          }`}
+        >
+          <Check className="h-5 w-5 text-white" strokeWidth={3} />
+        </span>
+        <span
+          aria-hidden={state !== 'error'}
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-[transform,scale,opacity] duration-200 ease-[cubic-bezier(0.34,1.35,0.64,1)] ${
+            state === 'error' ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
+          }`}
+        >
+          <X className="h-5 w-5 text-white" strokeWidth={3} />
+        </span>
+        <span
+          aria-hidden={state !== 'loading'}
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-[transform,scale,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            state === 'loading' ? 'scale-100 opacity-100' : 'scale-50 opacity-0'
+          }`}
+        >
           <Loader2 className="h-5 w-5 animate-spin text-white" strokeWidth={2.5} />
-        ) : step.icon ? (
-          <span className="flex h-5 w-5 items-center justify-center">{step.icon}</span>
-        ) : (
-          <span>{index + 1}</span>
-        )}
+        </span>
+        <span
+          aria-hidden={state === 'done' || state === 'error' || state === 'loading'}
+          className={`pointer-events-none absolute inset-0 flex items-center justify-center transition-[transform,scale,opacity] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            state === 'done' || state === 'error' || state === 'loading'
+              ? 'scale-50 opacity-0'
+              : 'scale-100 opacity-100'
+          }`}
+        >
+          {step.icon ? (
+            <span className="flex h-5 w-5 items-center justify-center">{step.icon}</span>
+          ) : (
+            <span>{index + 1}</span>
+          )}
+        </span>
       </div>
     </div>
   );

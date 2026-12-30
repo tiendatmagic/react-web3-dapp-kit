@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { SUPPORTED_LANGUAGES, type SupportedLang } from '@/core/i18n/i18n.types';
 import { useI18n } from '@/core/contexts/i18n.context';
+import {
+  POPOVER_EXIT_MS,
+  getPopoverMotionClass,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 import { Button } from '@/shared/components/Button';
 
 function LanguageFlag({ code, className }: { code: SupportedLang; className?: string }) {
@@ -33,6 +38,7 @@ function LanguageFlag({ code, className }: { code: SupportedLang; className?: st
 export function LanguageSelector() {
   const { lang, setLang, t } = useI18n();
   const [open, setOpen] = useState(false);
+  const { rendered, closing } = useAnimatedPresence(open, POPOVER_EXIT_MS);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -79,8 +85,15 @@ export function LanguageSelector() {
         />
       </Button>
 
-      {open && (
-        <div className="glass-popover animate-popover-in absolute left-0 z-50 mt-2 w-44 overflow-hidden rounded-xl p-1.5 sm:right-0 sm:left-auto">
+      {rendered && (
+        <div
+          aria-hidden={closing || undefined}
+          data-state={closing ? 'closing' : 'open'}
+          className={`glass-popover absolute left-0 z-50 mt-2 w-44 overflow-hidden rounded-xl p-1.5 sm:right-0 sm:left-auto ${getPopoverMotionClass(
+            'bottom',
+            closing,
+          )}`}
+        >
           <p className="form-label whitespace-nowrap px-2.5 py-1.5">
             {t('language.select')}
           </p>

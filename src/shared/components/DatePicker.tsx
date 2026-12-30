@@ -2,6 +2,11 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { createPortal } from 'react-dom';
 import { Calendar, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import {
+  POPOVER_EXIT_MS,
+  getPopoverMotionClass,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 import { Button } from '@/shared/components/Button';
 import { TimePickerField } from '@/shared/components/TimePickerField';
 
@@ -73,6 +78,7 @@ export function DatePicker({
   const safeValue = isValidDate(value) ? value : null;
   const [open, setOpen] = useState(false);
   const [openTop, setOpenTop] = useState(false);
+  const { rendered, closing } = useAnimatedPresence(open, POPOVER_EXIT_MS);
   const [viewMode, setViewMode] = useState<ViewMode>('days');
   const [cursorYear, setCursorYear] = useState(() => (safeValue ?? new Date()).getFullYear());
   const [cursorMonth, setCursorMonth] = useState(() => (safeValue ?? new Date()).getMonth());
@@ -194,7 +200,7 @@ export function DatePicker({
     }
     function handleKey(e: KeyboardEvent) {
       if (e.key === 'Escape') {
-        if (document.querySelector('[data-time-picker-popover="true"]')) return;
+        if (document.querySelector('[data-time-picker-popover="true"][data-state="open"]')) return;
         e.preventDefault();
         e.stopPropagation();
         if (viewMode !== 'days') {
@@ -346,14 +352,17 @@ export function DatePicker({
         </div>
       </div>
 
-      {open &&
+      {rendered &&
         createPortal(
           <div
             ref={popoverRef}
+            aria-hidden={closing || undefined}
+            data-state={closing ? 'closing' : 'open'}
             style={popoverStyle}
-            className={`glass-popover custom-scrollbar flex flex-col gap-3 overscroll-contain rounded-xl p-4 select-none ${
-              openTop ? 'animate-popover-in-top' : 'animate-popover-in'
-            }`}
+            className={`glass-popover custom-scrollbar flex flex-col gap-3 overscroll-contain rounded-xl p-4 select-none ${getPopoverMotionClass(
+              openTop ? 'top' : 'bottom',
+              closing,
+            )}`}
           >
             {showPresets && (
               <div className="grid grid-cols-2 gap-1.5 border-b border-slate-100 pb-3 dark:border-slate-800/60">

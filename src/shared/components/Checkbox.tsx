@@ -48,37 +48,44 @@ export function Checkbox({
             : 'border-slate-300 bg-white group-hover:border-slate-400 dark:border-slate-700 dark:bg-slate-950 dark:group-hover:border-slate-600'
         }`}
       >
-        {checked ? (
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            className="pointer-events-none h-3.5 w-3.5 text-white"
-            aria-hidden="true"
-          >
-            <path
-              d="M3.5 8.5L6.5 11.5L12.5 4.5"
-              stroke="currentColor"
-              strokeWidth={2.5}
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className="animate-check-draw"
-            />
-          </svg>
-        ) : indeterminate ? (
-          <svg
-            viewBox="0 0 16 16"
-            fill="none"
-            className="pointer-events-none h-3.5 w-3.5 text-white"
-            aria-hidden="true"
-          >
-            <path
-              d="M3.5 8H12.5"
-              stroke="currentColor"
-              strokeWidth={2.6}
-              strokeLinecap="round"
-            />
-          </svg>
-        ) : null}
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`pointer-events-none absolute h-3.5 w-3.5 text-white transition-[opacity] duration-150 ${
+            checked ? 'opacity-100' : 'opacity-0'
+          }`}
+          aria-hidden="true"
+        >
+          <path
+            d="M3.5 8.5L6.5 11.5L12.5 4.5"
+            stroke="currentColor"
+            strokeWidth={2.5}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            style={{
+              strokeDasharray: 24,
+              strokeDashoffset: checked ? 0 : 24,
+            }}
+            className="transition-[stroke-dashoffset] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          />
+        </svg>
+        <svg
+          viewBox="0 0 16 16"
+          fill="none"
+          className={`pointer-events-none absolute h-3.5 w-3.5 transform-gpu text-white transition-[transform,scale,opacity] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            !checked && indeterminate
+              ? 'scale-100 opacity-100'
+              : 'scale-50 opacity-0'
+          }`}
+          aria-hidden="true"
+        >
+          <path
+            d="M3.5 8H12.5"
+            stroke="currentColor"
+            strokeWidth={2.6}
+            strokeLinecap="round"
+          />
+        </svg>
       </span>
 
       <input

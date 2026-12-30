@@ -23,6 +23,10 @@
   --animate-popover-in-top: popoverInTop 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   --animate-popover-in-left: popoverInLeft 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   --animate-popover-in-right: popoverInRight 180ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-popover-out: popoverOut 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-popover-out-top: popoverOutTop 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-popover-out-left: popoverOutLeft 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
+  --animate-popover-out-right: popoverOutRight 140ms cubic-bezier(0.4, 0, 1, 1) forwards;
   --animate-otp-caret: otp-caret-blink 1s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --animate-otp-char-in: otp-char-in 420ms cubic-bezier(0.25, 0.46, 0.45, 0.94) backwards;
   --animate-otp-shake: otp-shake 380ms cubic-bezier(0.36, 0.07, 0.19, 0.97);
@@ -38,7 +42,9 @@
   --animate-toast-in: toastSlideIn 250ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
   --animate-toast-out: toastSlideOut 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
   --animate-icon-pop-in: iconPopIn 220ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+  --animate-icon-pop-out: iconPopOut 150ms cubic-bezier(0.4, 0, 1, 1) forwards;
   --animate-fade-in: fadeIn 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  --animate-fade-out: fadeOut 150ms cubic-bezier(0.4, 0, 1, 1) forwards;
   --animate-step-pulse: stepPulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   --ease-spring-snappy: cubic-bezier(0.34, 1.45, 0.64, 1);
 }
@@ -103,6 +109,58 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
     opacity: 1;
     translate: 0 0;
     scale: 1;
+  }
+}
+
+@keyframes popoverOut {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -6px;
+    scale: 0.95;
+  }
+}
+
+@keyframes popoverOutTop {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 6px;
+    scale: 0.95;
+  }
+}
+
+@keyframes popoverOutLeft {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 6px 0;
+    scale: 0.95;
+  }
+}
+
+@keyframes popoverOutRight {
+  from {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    translate: -6px 0;
+    scale: 0.95;
   }
 }
 
@@ -340,6 +398,17 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
   }
 }
 
+@keyframes iconPopOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
 @keyframes fadeIn {
   from {
     opacity: 0;
@@ -349,57 +418,12 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
   }
 }
 
-@keyframes drawerSlideIn {
+@keyframes fadeOut {
   from {
-    transform: translateX(100%);
+    opacity: 1;
   }
   to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes drawerSlideOut {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(100%);
-  }
-}
-
-@keyframes drawerLeftIn {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-@keyframes drawerLeftOut {
-  from {
-    transform: translateX(0);
-  }
-  to {
-    transform: translateX(-100%);
-  }
-}
-
-@keyframes drawerBottomIn {
-  from {
-    transform: translateY(100%);
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-
-@keyframes drawerBottomOut {
-  from {
-    transform: translateY(0);
-  }
-  to {
-    transform: translateY(100%);
+    opacity: 0;
   }
 }
 
@@ -482,6 +506,18 @@ html.theme-transition-disabled *:not(.theme-switcher-pill):not(.tab-group-pill):
   }
   .drawer-panel,
   .drawer-backdrop,
+  .animate-popover-in,
+  .animate-popover-in-top,
+  .animate-popover-in-left,
+  .animate-popover-in-right,
+  .animate-popover-out,
+  .animate-popover-out-top,
+  .animate-popover-out-left,
+  .animate-popover-out-right,
+  .animate-fade-in,
+  .animate-fade-out,
+  .animate-icon-pop-in,
+  .animate-icon-pop-out,
   .otp-char-in,
   .otp-shake,
   .otp-success-wave,

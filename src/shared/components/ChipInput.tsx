@@ -14,6 +14,11 @@ import {
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import {
+  POPOVER_EXIT_MS,
+  getPopoverMotionClass,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 import { Badge } from '@/shared/components/Badge';
 
 export interface ChipSuggestion {
@@ -114,6 +119,12 @@ export function ChipInput({
 
   const reachedMax = maxTags !== undefined && value.length >= maxTags;
   const showSuggestions = focused && !disabled && !reachedMax && filteredSuggestions.length > 0;
+  const { rendered, closing } = useAnimatedPresence(showSuggestions, POPOVER_EXIT_MS);
+  const lastSuggestionsRef = useRef(filteredSuggestions);
+  if (showSuggestions) {
+    lastSuggestionsRef.current = filteredSuggestions;
+  }
+  const displaySuggestions = closing ? lastSuggestionsRef.current : filteredSuggestions;
 
   useEffect(() => {
     if (disabled) setFocused(false);
@@ -384,17 +395,21 @@ export function ChipInput({
 
       {error && <p className="text-xs font-semibold text-rose-500">{error}</p>}
 
-      {showSuggestions &&
+      {rendered &&
+        displaySuggestions.length > 0 &&
         createPortal(
           <div
             ref={panelRef}
             role="listbox"
+            aria-hidden={closing || undefined}
+            data-state={closing ? 'closing' : 'open'}
             style={panelStyle}
-            className={`glass-popover custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5 ${
-              openUp ? 'animate-popover-in-top' : 'animate-popover-in'
-            }`}
+            className={`glass-popover custom-scrollbar overscroll-contain overflow-y-auto rounded-xl p-1.5 ${getPopoverMotionClass(
+              openUp ? 'top' : 'bottom',
+              closing,
+            )}`}
           >
-            {filteredSuggestions.map((item, idx) => {
+            {displaySuggestions.map((item, idx) => {
               const active = idx === activeSuggestionIndex;
               return (
                 <button

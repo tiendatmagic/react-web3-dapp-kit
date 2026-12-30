@@ -12,6 +12,11 @@ import {
 import { createPortal } from 'react-dom';
 import { Clock } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import {
+  POPOVER_EXIT_MS,
+  getPopoverMotionClass,
+  useAnimatedPresence,
+} from '@/core/hooks/useAnimatedPresence';
 import { Button } from '@/shared/components/Button';
 
 export interface TimePickerFieldProps {
@@ -79,6 +84,7 @@ export function TimePickerField({
     left: -9999,
   });
   const [openUp, setOpenUp] = useState(false);
+  const { rendered, closing } = useAnimatedPresence(open, POPOVER_EXIT_MS);
 
   useEffect(() => {
     setHourDraft(hour);
@@ -337,15 +343,18 @@ export function TimePickerField({
         </button>
       </div>
 
-      {open &&
+      {rendered &&
         createPortal(
           <div
             ref={panelRef}
             data-time-picker-popover="true"
+            aria-hidden={closing || undefined}
+            data-state={closing ? 'closing' : 'open'}
             style={panelStyle}
-            className={`glass-popover custom-scrollbar overscroll-contain rounded-xl p-2 ${
-              openUp ? 'animate-popover-in-top' : 'animate-popover-in'
-            }`}
+            className={`glass-popover custom-scrollbar overscroll-contain rounded-xl p-2 ${getPopoverMotionClass(
+              openUp ? 'top' : 'bottom',
+              closing,
+            )}`}
           >
             <div className="grid grid-cols-2 gap-1.5">
               <div className="space-y-1">

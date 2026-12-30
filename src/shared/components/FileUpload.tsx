@@ -11,6 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
+import { ICON_EXIT_MS, useAnimatedPresence } from '@/core/hooks/useAnimatedPresence';
 import { Alert } from '@/shared/components/Alert';
 import { Badge } from '@/shared/components/Badge';
 import { Button } from '@/shared/components/Button';
@@ -86,6 +87,20 @@ function renderFileIcon(item: UploadFileItem) {
     return <FileText className="h-4 w-4 text-primary" strokeWidth={2} />;
   }
   return <FileIcon className="h-4 w-4 text-slate-500" strokeWidth={2} />;
+}
+
+function UploadCompletedIcon({ active }: { active: boolean }) {
+  const { rendered, closing } = useAnimatedPresence(active, ICON_EXIT_MS);
+  if (!rendered) return null;
+  return (
+    <CheckCircle2
+      aria-hidden={closing || undefined}
+      className={`h-3.5 w-3.5 text-emerald-500 ${
+        closing ? 'animate-icon-pop-out pointer-events-none' : 'animate-icon-pop-in'
+      }`}
+      strokeWidth={2.2}
+    />
+  );
 }
 
 export function FileUpload({
@@ -450,9 +465,7 @@ export function FileUpload({
                         <Badge variant="neutral" size="sm">
                           {formatFileSize(item.size)}
                         </Badge>
-                        {item.status === 'completed' && (
-                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 animate-icon-pop-in" strokeWidth={2.2} />
-                        )}
+                        <UploadCompletedIcon active={item.status === 'completed'} />
                         {item.status === 'error' && item.errorMessage && (
                           <span className="truncate text-[11px] font-semibold text-rose-500">
                             {item.errorMessage}
