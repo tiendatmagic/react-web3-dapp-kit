@@ -491,7 +491,7 @@ export function DateTimeRange({
                       onClick={() => !pDisabled && handlePreset(p.id)}
                       className={`rounded-xl border px-2 py-1.5 text-center text-xs transition-[transform,scale,background-color,box-shadow] duration-150 ${
                         pDisabled
-                          ? 'cursor-not-allowed border-slate-200/60 bg-slate-100 font-semibold text-slate-500 line-through opacity-40 dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-400'
+                          ? 'cursor-not-allowed border-slate-200/60 bg-slate-100 font-semibold text-slate-500 opacity-40 dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-400'
                           : active
                             ? 'cursor-pointer border-transparent bg-primary font-bold text-white shadow-sm shadow-primary/20'
                             : 'cursor-pointer border-slate-200/60 bg-slate-100 font-semibold text-slate-600 hover:text-primary dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-300'
@@ -633,8 +633,8 @@ export function DateTimeRange({
                                 ? 'bg-primary font-extrabold text-white shadow-md shadow-primary/30'
                                 : dayDisabled
                                   ? inMonth
-                                    ? 'cursor-not-allowed text-slate-400/70 line-through decoration-slate-400/70 dark:text-slate-600 dark:decoration-slate-500/70'
-                                    : 'cursor-not-allowed text-slate-300/60 line-through decoration-slate-300/70 dark:text-slate-700/70 dark:decoration-slate-600/70'
+                                    ? 'cursor-not-allowed text-slate-400/70 dark:text-slate-600'
+                                    : 'cursor-not-allowed text-slate-300/60 dark:text-slate-700/70'
                                   : inBetween
                                     ? 'cursor-pointer text-primary'
                                     : inMonth
@@ -674,7 +674,7 @@ export function DateTimeRange({
                           active && !mDisabled
                             ? 'cursor-pointer bg-primary font-extrabold text-white shadow-md shadow-primary/30'
                             : mDisabled
-                              ? 'cursor-not-allowed text-slate-400/70 line-through decoration-slate-400/60 opacity-60 dark:text-slate-600'
+                              ? 'cursor-not-allowed text-slate-400/70 opacity-50 dark:text-slate-600'
                               : 'cursor-pointer text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                         }`}
                       >
@@ -708,7 +708,7 @@ export function DateTimeRange({
                           active && !yDisabled
                             ? 'cursor-pointer bg-primary font-extrabold text-white shadow-md shadow-primary/30'
                             : yDisabled
-                              ? 'cursor-not-allowed text-slate-400/70 line-through decoration-slate-400/60 opacity-60 dark:text-slate-600'
+                              ? 'cursor-not-allowed text-slate-400/70 opacity-50 dark:text-slate-600'
                               : 'cursor-pointer text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                         }`}
                       >

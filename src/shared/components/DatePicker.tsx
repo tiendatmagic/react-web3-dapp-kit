@@ -394,7 +394,7 @@ export function DatePicker({
                       onClick={() => !pDisabled && handlePreset(p.id)}
                       className={`rounded-xl border border-slate-200/60 bg-slate-100 px-2 py-1.5 text-center text-xs font-semibold text-slate-600 transition-[background-color,transform,scale] duration-150 dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-300 ${
                         pDisabled
-                          ? 'cursor-not-allowed line-through opacity-40'
+                          ? 'cursor-not-allowed opacity-40'
                           : 'cursor-pointer hover:text-primary active:scale-95'
                       }`}
                     >
@@ -508,8 +508,8 @@ export function DatePicker({
                             ? 'bg-primary font-extrabold text-white shadow-md shadow-primary/30'
                             : dayDisabled
                               ? inMonth
-                                ? 'cursor-not-allowed text-slate-400/70 line-through decoration-slate-400/70 dark:text-slate-600 dark:decoration-slate-500/70'
-                                : 'cursor-not-allowed text-slate-300/60 line-through decoration-slate-300/70 dark:text-slate-700/70 dark:decoration-slate-600/70'
+                                ? 'cursor-not-allowed text-slate-400/70 dark:text-slate-600'
+                                : 'cursor-not-allowed text-slate-300/60 dark:text-slate-700/70'
                               : inMonth
                                 ? 'cursor-pointer text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                                 : 'cursor-pointer text-slate-300 hover:bg-slate-100 dark:text-slate-600 dark:hover:bg-slate-800'
@@ -546,7 +546,7 @@ export function DatePicker({
                         active && !mDisabled
                           ? 'cursor-pointer bg-primary font-extrabold text-white shadow-md shadow-primary/30'
                           : mDisabled
-                            ? 'cursor-not-allowed text-slate-400/70 line-through decoration-slate-400/60 opacity-60 dark:text-slate-600'
+                            ? 'cursor-not-allowed text-slate-400/70 opacity-50 dark:text-slate-600'
                             : 'cursor-pointer text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                       }`}
                     >
@@ -580,7 +580,7 @@ export function DatePicker({
                         active && !yDisabled
                           ? 'cursor-pointer bg-primary font-extrabold text-white shadow-md shadow-primary/30'
                           : yDisabled
-                            ? 'cursor-not-allowed text-slate-400/70 line-through decoration-slate-400/60 opacity-60 dark:text-slate-600'
+                            ? 'cursor-not-allowed text-slate-400/70 opacity-50 dark:text-slate-600'
                             : 'cursor-pointer text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
                       }`}
                     >
