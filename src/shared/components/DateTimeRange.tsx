@@ -1,12 +1,33 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import { Calendar, ChevronLeft, ChevronRight, Clock, X } from 'lucide-react';
+import { Calendar, ChevronLeft, ChevronRight, Clock, Info, X } from 'lucide-react';
 import { useI18n } from '@/core/contexts/i18n.context';
 import {
   POPOVER_EXIT_MS,
   getPopoverMotionClass,
   useAnimatedPresence,
 } from '@/core/hooks/useAnimatedPresence';
+import {
+  buildCalendarDays,
+  canStepCalendar,
+  formatDateDisplay,
+  getDateConstraintHint,
+  getDisabledDayTitle,
+  getDisabledMonthTitle,
+  getDisabledYearTitle,
+  getInitialCalendarDate,
+  getPresetDateRange,
+  isDayOutOfBounds,
+  isMonthOutOfBounds,
+  isPresetRangeOutOfBounds,
+  isValidDate,
+  isYearOutOfBounds,
+  normalizeDateBound,
+  pad2,
+  startOfDay,
+  type CalendarViewMode,
+  type DatePresetId,
+} from '@/core/utils/date.utils';
 import { Button } from '@/shared/components/Button';
 import { TimePickerField } from '@/shared/components/TimePickerField';
 
@@ -30,36 +51,6 @@ export interface DateTimeRangeProps {
   className?: string;
 }
 
-type ViewMode = 'days' | 'months' | 'years';
-
-function isValidDate(d: Date | null | undefined): d is Date {
-  return d instanceof Date && !Number.isNaN(d.getTime());
-}
-
-function pad(n: number): string {
-  return String(n).padStart(2, '0');
-}
-
-function startOfDay(d: Date): number {
-  return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-}
-
-function formatShort(d: Date, showTime: boolean): string {
-  const datePart = `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
-  return showTime ? `${datePart} ${pad(d.getHours())}:${pad(d.getMinutes())}` : datePart;
-}
-
-function buildCalendarDays(year: number, month: number): Date[] {
-  const firstDay = new Date(year, month, 1);
-  const startOffset = (firstDay.getDay() + 6) % 7;
-  const start = new Date(year, month, 1 - startOffset);
-  return Array.from({ length: 42 }, (_, i) => {
-    const d = new Date(start);
-    d.setDate(start.getDate() + i);
-    return d;
-  });
-}
-
 export function DateTimeRange({
   value,
   onChange,
@@ -77,12 +68,18 @@ export function DateTimeRange({
   const { lang, t } = useI18n();
   const safeStartValue = isValidDate(value.startDate) ? value.startDate : null;
   const safeEndValue = isValidDate(value.endDate) ? value.endDate : null;
+  const safeMinDate = normalizeDateBound(minDate);
+  const safeMaxDate = normalizeDateBound(maxDate);
   const [open, setOpen] = useState(false);
   const [openTop, setOpenTop] = useState(false);
   const { rendered, closing } = useAnimatedPresence(open, POPOVER_EXIT_MS);
-  const [viewMode, setViewMode] = useState<ViewMode>('days');
-  const [cursorYear, setCursorYear] = useState(() => (safeStartValue ?? new Date()).getFullYear());
-  const [cursorMonth, setCursorMonth] = useState(() => (safeStartValue ?? new Date()).getMonth());
+  const [viewMode, setViewMode] = useState<CalendarViewMode>('days');
+  const [cursorYear, setCursorYear] = useState(
+    () => getInitialCalendarDate(safeStartValue, safeMinDate, safeMaxDate).getFullYear(),
+  );
+  const [cursorMonth, setCursorMonth] = useState(
+    () => getInitialCalendarDate(safeStartValue, safeMinDate, safeMaxDate).getMonth(),
+  );
   const [tempStart, setTempStart] = useState<Date | null>(safeStartValue);
   const [tempEnd, setTempEnd] = useState<Date | null>(safeEndValue);
   const [hoverDay, setHoverDay] = useState<Date | null>(null);
@@ -94,6 +91,14 @@ export function DateTimeRange({
   const startMinuteRef = useRef(0);
   const endHourRef = useRef(23);
   const endMinuteRef = useRef(59);
+  const safeStartRef = useRef(safeStartValue);
+  const safeEndRef = useRef(safeEndValue);
+  const safeMinDateRef = useRef(safeMinDate);
+  const safeMaxDateRef = useRef(safeMaxDate);
+  safeStartRef.current = safeStartValue;
+  safeEndRef.current = safeEndValue;
+  safeMinDateRef.current = safeMinDate;
+  safeMaxDateRef.current = safeMaxDate;
   const [animDir, setAnimDir] = useState<'prev' | 'next' | null>(null);
   const [animKey, setAnimKey] = useState(0);
   const [activePreset, setActivePreset] = useState<string | null>(null);
@@ -150,6 +155,35 @@ export function DateTimeRange({
     [yearBase],
   );
 
+  const hasConstraint = Boolean(safeMinDate || safeMaxDate);
+  const constraintHint = useMemo(
+    () => getDateConstraintHint(safeMinDate, safeMaxDate, t),
+    [safeMinDate?.getTime(), safeMaxDate?.getTime(), t],
+  );
+  const canStepPrev = canStepCalendar(
+    viewMode,
+    cursorYear,
+    cursorMonth,
+    'prev',
+    safeMinDate,
+    safeMaxDate,
+  );
+  const canStepNext = canStepCalendar(
+    viewMode,
+    cursorYear,
+    cursorMonth,
+    'next',
+    safeMinDate,
+    safeMaxDate,
+  );
+  const cursorMonthOutOfBounds =
+    hasConstraint &&
+    !constraintHint?.invalid &&
+    isMonthOutOfBounds(cursorYear, cursorMonth, safeMinDate, safeMaxDate);
+  const jumpTargetDate = cursorMonthOutOfBounds
+    ? getInitialCalendarDate(null, safeMinDate, safeMaxDate)
+    : null;
+
   const updatePosition = useCallback(() => {
     if (!triggerRef.current) return;
     const rect = triggerRef.current.getBoundingClientRect();
@@ -159,13 +193,9 @@ export function DateTimeRange({
     const gap = 6;
     const spaceBelow = vh - rect.bottom - gap - 12;
     const spaceAbove = rect.top - gap - 12;
-    const estHeight = showTime
-      ? showPresets
-        ? 460
-        : 420
-      : showPresets
-        ? 390
-        : 350;
+    const estHeight =
+      (showTime ? (showPresets ? 460 : 420) : showPresets ? 390 : 350) +
+      (hasConstraint ? 36 : 0);
     const shouldOpenTop =
       placement === 'top' ||
       (placement === 'auto' && spaceBelow < estHeight && spaceAbove > spaceBelow);
@@ -181,7 +211,7 @@ export function DateTimeRange({
       left: `${Math.max(8, Math.min(rect.left, vw - width - 8))}px`,
       ...(shouldOpenTop ? { bottom: `${vh - rect.top + gap}px` } : { top: `${rect.bottom + gap}px` }),
     });
-  }, [placement, showPresets, showTime]);
+  }, [hasConstraint, placement, showPresets, showTime]);
 
   useLayoutEffect(() => {
     if (!open) return;
@@ -190,12 +220,14 @@ export function DateTimeRange({
 
   useEffect(() => {
     if (!open) return;
-    const sh = safeStartValue ? safeStartValue.getHours() : 0;
-    const sm = safeStartValue ? safeStartValue.getMinutes() : 0;
-    const eh = safeEndValue ? safeEndValue.getHours() : 23;
-    const em = safeEndValue ? safeEndValue.getMinutes() : 59;
-    setTempStart(safeStartValue);
-    setTempEnd(safeEndValue);
+    const initStart = safeStartRef.current;
+    const initEnd = safeEndRef.current;
+    const sh = initStart ? initStart.getHours() : 0;
+    const sm = initStart ? initStart.getMinutes() : 0;
+    const eh = initEnd ? initEnd.getHours() : 23;
+    const em = initEnd ? initEnd.getMinutes() : 59;
+    setTempStart(initStart);
+    setTempEnd(initEnd);
     setStartHour(sh);
     setStartMinute(sm);
     setEndHour(eh);
@@ -204,12 +236,21 @@ export function DateTimeRange({
     startMinuteRef.current = sm;
     endHourRef.current = eh;
     endMinuteRef.current = em;
-    const base = safeStartValue ?? new Date();
+    const base = getInitialCalendarDate(
+      initStart,
+      safeMinDateRef.current,
+      safeMaxDateRef.current,
+    );
     setCursorYear(base.getFullYear());
     setCursorMonth(base.getMonth());
     setAnimDir(null);
     setActivePreset(null);
+    setHoverDay(null);
     setViewMode('days');
+  }, [open]);
+
+  useEffect(() => {
+    if (!open) return;
 
     function handleOutside(e: MouseEvent) {
       const target = e.target as Node;
@@ -255,30 +296,9 @@ export function DateTimeRange({
     };
   }, [open, updatePosition, viewMode]);
 
-  function isDateDisabled(d: Date): boolean {
-    const tDay = startOfDay(d);
-    if (minDate && tDay < startOfDay(minDate)) return true;
-    if (maxDate && tDay > startOfDay(maxDate)) return true;
-    return false;
-  }
-
-  function isMonthDisabled(monthIdx: number): boolean {
-    const firstTs = new Date(cursorYear, monthIdx, 1).getTime();
-    const lastTs = new Date(cursorYear, monthIdx + 1, 0).getTime();
-    if (minDate && lastTs < startOfDay(minDate)) return true;
-    if (maxDate && firstTs > startOfDay(maxDate)) return true;
-    return false;
-  }
-
-  function isYearDisabled(year: number): boolean {
-    const firstTs = new Date(year, 0, 1).getTime();
-    const lastTs = new Date(year, 11, 31).getTime();
-    if (minDate && lastTs < startOfDay(minDate)) return true;
-    if (maxDate && firstTs > startOfDay(maxDate)) return true;
-    return false;
-  }
-
   function stepHeader(dir: 'prev' | 'next') {
+    if (dir === 'prev' && !canStepPrev) return;
+    if (dir === 'next' && !canStepNext) return;
     setAnimDir(dir);
     setAnimKey((k) => k + 1);
     const delta = dir === 'prev' ? -1 : 1;
@@ -293,26 +313,23 @@ export function DateTimeRange({
     }
   }
 
-  function handlePreset(id: 'today' | 'yesterday' | 'last_7_days' | 'last_30_days') {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
-    let start = new Date(today);
-    let end = new Date(today.getFullYear(), today.getMonth(), today.getDate(), 23, 59, 0, 0);
+  function handlePreset(id: DatePresetId) {
+    if (isPresetRangeOutOfBounds(id, safeMinDate, safeMaxDate)) return;
+    let { start, end } = getPresetDateRange(id);
 
-    if (id === 'yesterday') {
-      start.setDate(today.getDate() - 1);
-      end = new Date(start.getFullYear(), start.getMonth(), start.getDate(), 23, 59, 0, 0);
-    } else if (id === 'last_7_days') {
-      start.setDate(today.getDate() - 6);
-    } else if (id === 'last_30_days') {
-      start.setDate(today.getDate() - 29);
+    if (safeMinDate && startOfDay(start) < startOfDay(safeMinDate)) {
+      start = new Date(safeMinDate.getFullYear(), safeMinDate.getMonth(), safeMinDate.getDate());
     }
-
-    if (minDate && startOfDay(start) < startOfDay(minDate)) {
-      start = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate());
-    }
-    if (maxDate && startOfDay(end) > startOfDay(maxDate)) {
-      end = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), 23, 59, 0, 0);
+    if (safeMaxDate && startOfDay(end) > startOfDay(safeMaxDate)) {
+      end = new Date(
+        safeMaxDate.getFullYear(),
+        safeMaxDate.getMonth(),
+        safeMaxDate.getDate(),
+        23,
+        59,
+        0,
+        0,
+      );
     }
     if (startOfDay(end) < startOfDay(start)) {
       start = new Date(end.getFullYear(), end.getMonth(), end.getDate(), 0, 0, 0, 0);
@@ -334,7 +351,7 @@ export function DateTimeRange({
   }
 
   function handleSelectDay(day: Date) {
-    if (isDateDisabled(day)) return;
+    if (isDayOutOfBounds(day, safeMinDate, safeMaxDate)) return;
     setActivePreset(null);
     if (!tempStart || (tempStart && tempEnd)) {
       setTempStart(day);
@@ -347,6 +364,17 @@ export function DateTimeRange({
     } else {
       setTempEnd(day);
     }
+  }
+
+  function handleJumpToValid() {
+    if (!jumpTargetDate) return;
+    setAnimDir(
+      startOfDay(jumpTargetDate) < new Date(cursorYear, cursorMonth, 1).getTime() ? 'prev' : 'next',
+    );
+    setAnimKey((k) => k + 1);
+    setCursorYear(jumpTargetDate.getFullYear());
+    setCursorMonth(jumpTargetDate.getMonth());
+    setViewMode('days');
   }
 
   function handleApply() {
@@ -381,8 +409,8 @@ export function DateTimeRange({
 
   const displayValue = useMemo(() => {
     if (!safeStartValue) return '';
-    if (!safeEndValue) return formatShort(safeStartValue, showTime);
-    return `${formatShort(safeStartValue, showTime)} – ${formatShort(safeEndValue, showTime)}`;
+    if (!safeEndValue) return formatDateDisplay(safeStartValue, showTime);
+    return `${formatDateDisplay(safeStartValue, showTime)} – ${formatDateDisplay(safeEndValue, showTime)}`;
   }, [safeStartValue, safeEndValue, showTime]);
 
   const effectiveEnd = tempEnd ?? (tempStart && hoverDay ? hoverDay : null);
@@ -453,15 +481,20 @@ export function DateTimeRange({
               <div className="grid grid-cols-2 gap-2 border-b border-slate-100 pb-3 dark:border-slate-800/60">
                 {presets.map((p) => {
                   const active = activePreset === p.id;
+                  const pDisabled = isPresetRangeOutOfBounds(p.id, safeMinDate, safeMaxDate);
                   return (
                     <button
                       key={p.id}
                       type="button"
-                      onClick={() => handlePreset(p.id)}
-                      className={`cursor-pointer rounded-xl border px-2 py-1.5 text-center text-xs transition-[transform,scale,background-color,box-shadow] duration-150 ${
-                        active
-                          ? 'border-transparent bg-primary font-bold text-white shadow-sm shadow-primary/20'
-                          : 'border-slate-200/60 bg-slate-100 font-semibold text-slate-600 hover:text-primary dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-300'
+                      aria-disabled={pDisabled || undefined}
+                      title={pDisabled ? t('date.preset_out_of_range') : undefined}
+                      onClick={() => !pDisabled && handlePreset(p.id)}
+                      className={`rounded-xl border px-2 py-1.5 text-center text-xs transition-[transform,scale,background-color,box-shadow] duration-150 ${
+                        pDisabled
+                          ? 'cursor-not-allowed border-slate-200/60 bg-slate-100 font-semibold text-slate-500 line-through opacity-40 dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-400'
+                          : active
+                            ? 'cursor-pointer border-transparent bg-primary font-bold text-white shadow-sm shadow-primary/20'
+                            : 'cursor-pointer border-slate-200/60 bg-slate-100 font-semibold text-slate-600 hover:text-primary dark:border-slate-700/60 dark:bg-slate-800/60 dark:text-slate-300'
                       }`}
                     >
                       {p.label}
@@ -475,9 +508,14 @@ export function DateTimeRange({
               <div className="mb-3 flex items-center justify-between">
                 <button
                   type="button"
+                  disabled={!canStepPrev}
                   onClick={() => stepHeader('prev')}
                   aria-label={t('common.previous')}
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-[transform,scale,background-color] duration-150 hover:bg-slate-100 hover:text-primary active:scale-90 dark:hover:bg-slate-800"
+                  className={`flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-[transform,scale,background-color] duration-150 ${
+                    canStepPrev
+                      ? 'cursor-pointer hover:bg-slate-100 hover:text-primary active:scale-90 dark:hover:bg-slate-800'
+                      : 'cursor-not-allowed opacity-30'
+                  }`}
                 >
                   <ChevronLeft className="h-4 w-4" strokeWidth={2} />
                 </button>
@@ -519,9 +557,14 @@ export function DateTimeRange({
 
                 <button
                   type="button"
+                  disabled={!canStepNext}
                   onClick={() => stepHeader('next')}
                   aria-label={t('common.next')}
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 transition-[transform,scale,background-color] duration-150 hover:bg-slate-100 hover:text-primary active:scale-90 dark:hover:bg-slate-800"
+                  className={`flex h-7 w-7 items-center justify-center rounded-lg text-slate-500 transition-[transform,scale,background-color] duration-150 ${
+                    canStepNext
+                      ? 'cursor-pointer hover:bg-slate-100 hover:text-primary active:scale-90 dark:hover:bg-slate-800'
+                      : 'cursor-not-allowed opacity-30'
+                  }`}
                 >
                   <ChevronRight className="h-4 w-4" strokeWidth={2} />
                 </button>
@@ -558,7 +601,10 @@ export function DateTimeRange({
                         ts > rangeStartTs &&
                         ts < rangeEndTs;
                       const inMonth = day.getMonth() === cursorMonth;
-                      const dayDisabled = isDateDisabled(day);
+                      const dayDisabled = isDayOutOfBounds(day, safeMinDate, safeMaxDate);
+                      const disabledTitle = dayDisabled
+                        ? getDisabledDayTitle(day, safeMinDate, safeMaxDate, t)
+                        : undefined;
                       const showStrip =
                         rangeStartTs !== null &&
                         rangeEndTs !== null &&
@@ -576,18 +622,25 @@ export function DateTimeRange({
                           )}
                           <button
                             type="button"
-                            disabled={dayDisabled}
+                            aria-disabled={dayDisabled || undefined}
+                            title={disabledTitle}
                             onClick={() => handleSelectDay(day)}
-                            onMouseEnter={() => tempStart && !tempEnd && setHoverDay(day)}
+                            onMouseEnter={() => {
+                              if (!dayDisabled && tempStart && !tempEnd) setHoverDay(day);
+                            }}
                             className={`relative z-10 flex h-full w-full items-center justify-center rounded-full text-sm font-bold transition-[transform,scale,background-color,box-shadow] duration-150 ${
                               isStart || isEnd
                                 ? 'bg-primary font-extrabold text-white shadow-md shadow-primary/30'
-                                : inBetween
-                                  ? 'text-primary'
-                                  : inMonth
-                                    ? 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                                    : 'text-slate-300 hover:bg-slate-100 dark:text-slate-600 dark:hover:bg-slate-800'
-                            } ${dayDisabled ? 'pointer-events-none opacity-30' : 'cursor-pointer'}`}
+                                : dayDisabled
+                                  ? inMonth
+                                    ? 'cursor-not-allowed text-slate-400/70 line-through decoration-slate-400/70 dark:text-slate-600 dark:decoration-slate-500/70'
+                                    : 'cursor-not-allowed text-slate-300/60 line-through decoration-slate-300/70 dark:text-slate-700/70 dark:decoration-slate-600/70'
+                                  : inBetween
+                                    ? 'cursor-pointer text-primary'
+                                    : inMonth
+                                      ? 'cursor-pointer text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                                      : 'cursor-pointer text-slate-300 hover:bg-slate-100 dark:text-slate-600 dark:hover:bg-slate-800'
+                            }`}
                           >
                             {day.getDate()}
                           </button>
@@ -602,21 +655,28 @@ export function DateTimeRange({
                 <div key={animKey} className="grid grid-cols-3 gap-2 py-1">
                   {monthNames.map((mLabel, mIdx) => {
                     const active = mIdx === cursorMonth;
-                    const mDisabled = isMonthDisabled(mIdx);
+                    const mDisabled = isMonthOutOfBounds(cursorYear, mIdx, safeMinDate, safeMaxDate);
+                    const disabledTitle = mDisabled
+                      ? getDisabledMonthTitle(cursorYear, mIdx, safeMinDate, safeMaxDate, t)
+                      : undefined;
                     return (
                       <button
                         key={mIdx}
                         type="button"
-                        disabled={mDisabled}
+                        aria-disabled={mDisabled || undefined}
+                        title={disabledTitle}
                         onClick={() => {
+                          if (mDisabled) return;
                           setCursorMonth(mIdx);
                           setViewMode('days');
                         }}
                         className={`flex h-11 items-center justify-center rounded-xl text-sm font-bold transition-[transform,scale,background-color,box-shadow] duration-150 ${
-                          active
-                            ? 'bg-primary font-extrabold text-white shadow-md shadow-primary/30'
-                            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                        } ${mDisabled ? 'pointer-events-none opacity-30' : 'cursor-pointer'}`}
+                          active && !mDisabled
+                            ? 'cursor-pointer bg-primary font-extrabold text-white shadow-md shadow-primary/30'
+                            : mDisabled
+                              ? 'cursor-not-allowed text-slate-400/70 line-through decoration-slate-400/60 opacity-60 dark:text-slate-600'
+                              : 'cursor-pointer text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                        }`}
                       >
                         {mLabel}
                       </button>
@@ -629,21 +689,28 @@ export function DateTimeRange({
                 <div key={animKey} className="grid grid-cols-3 gap-2 py-1">
                   {yearOptions.map((y) => {
                     const active = y === cursorYear;
-                    const yDisabled = isYearDisabled(y);
+                    const yDisabled = isYearOutOfBounds(y, safeMinDate, safeMaxDate);
+                    const disabledTitle = yDisabled
+                      ? getDisabledYearTitle(y, safeMinDate, safeMaxDate, t)
+                      : undefined;
                     return (
                       <button
                         key={y}
                         type="button"
-                        disabled={yDisabled}
+                        aria-disabled={yDisabled || undefined}
+                        title={disabledTitle}
                         onClick={() => {
+                          if (yDisabled) return;
                           setCursorYear(y);
                           setViewMode('months');
                         }}
                         className={`flex h-11 items-center justify-center rounded-xl text-sm font-bold transition-[transform,scale,background-color,box-shadow] duration-150 ${
-                          active
-                            ? 'bg-primary font-extrabold text-white shadow-md shadow-primary/30'
-                            : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
-                        } ${yDisabled ? 'pointer-events-none opacity-30' : 'cursor-pointer'}`}
+                          active && !yDisabled
+                            ? 'cursor-pointer bg-primary font-extrabold text-white shadow-md shadow-primary/30'
+                            : yDisabled
+                              ? 'cursor-not-allowed text-slate-400/70 line-through decoration-slate-400/60 opacity-60 dark:text-slate-600'
+                              : 'cursor-pointer text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
+                        }`}
                       >
                         {y}
                       </button>
@@ -652,6 +719,36 @@ export function DateTimeRange({
                 </div>
               )}
             </div>
+
+            {constraintHint && (
+              <div
+                className={`flex items-center justify-between gap-2 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold ${
+                  constraintHint.invalid
+                    ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
+                    : 'bg-slate-100/80 text-slate-500 dark:bg-slate-800/60 dark:text-slate-400'
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-1.5">
+                  <Info
+                    className={`h-3 w-3 shrink-0 ${constraintHint.invalid ? 'text-amber-600 dark:text-amber-400' : 'text-primary'}`}
+                    strokeWidth={2}
+                  />
+                  <span className="truncate">{constraintHint.text}</span>
+                </span>
+                {jumpTargetDate && (
+                  <button
+                    type="button"
+                    onClick={handleJumpToValid}
+                    className="shrink-0 cursor-pointer whitespace-nowrap font-bold text-primary hover:underline"
+                  >
+                    {t('date.jump_to_month').replace(
+                      '{month}',
+                      `${pad2(jumpTargetDate.getMonth() + 1)}/${jumpTargetDate.getFullYear()}`,
+                    )}
+                  </button>
+                )}
+              </div>
+            )}
 
             {showTime && (
               <div className="grid grid-cols-2 gap-3 border-t border-slate-100 pt-3 dark:border-slate-800/60">
@@ -662,7 +759,7 @@ export function DateTimeRange({
                   </span>
                   <TimePickerField
                     compact
-                    value={`${pad(startHour)}:${pad(startMinute)}`}
+                    value={`${pad2(startHour)}:${pad2(startMinute)}`}
                     onChange={(next) => {
                       const [hStr = '0', mStr = '0'] = next.split(':');
                       const nh = Number.parseInt(hStr, 10) || 0;
@@ -681,7 +778,7 @@ export function DateTimeRange({
                   </span>
                   <TimePickerField
                     compact
-                    value={`${pad(endHour)}:${pad(endMinute)}`}
+                    value={`${pad2(endHour)}:${pad2(endMinute)}`}
                     onChange={(next) => {
                       const [hStr = '0', mStr = '0'] = next.split(':');
                       const nh = Number.parseInt(hStr, 10) || 0;

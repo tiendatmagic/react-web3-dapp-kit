@@ -60,7 +60,15 @@
     "wd_thu": "Th",
     "wd_fri": "Fr",
     "wd_sat": "Sa",
-    "wd_sun": "Su"
+    "wd_sun": "Su",
+    "allowed_range": "Allowed: {min} – {max}",
+    "allowed_from": "From {min} onward",
+    "allowed_until": "Through {max}",
+    "disabled_before": "Available from {min} onward",
+    "disabled_after": "Available through {max}",
+    "no_available_dates": "No available dates",
+    "jump_to_month": "Go to {month}",
+    "preset_out_of_range": "Outside allowed date range"
   },
   "table": {
     "empty_title": "No data available",

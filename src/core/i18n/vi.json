@@ -60,7 +60,15 @@
     "wd_thu": "T5",
     "wd_fri": "T6",
     "wd_sat": "T7",
-    "wd_sun": "CN"
+    "wd_sun": "CN",
+    "allowed_range": "Cho phép: {min} – {max}",
+    "allowed_from": "Từ {min} trở đi",
+    "allowed_until": "Đến hết {max}",
+    "disabled_before": "Chỉ cho phép từ {min} trở đi",
+    "disabled_after": "Chỉ cho phép đến hết {max}",
+    "no_available_dates": "Không có ngày khả dụng",
+    "jump_to_month": "Về {month}",
+    "preset_out_of_range": "Ngoài khoảng ngày cho phép"
   },
   "table": {
     "empty_title": "Chưa có dữ liệu",
